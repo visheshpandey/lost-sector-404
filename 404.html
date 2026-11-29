@@ -69,14 +69,19 @@
   .help kbd{border:1px solid var(--dim);padding:0 5px;border-radius:4px;color:var(--hi)}
   .foot{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
   .small{font-size:12px;opacity:.8}
+  .typo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .typo[hidden]{display:none}
+  .typo label{font-weight:700;color:var(--hi)}
+  .typo input{flex:1;min-width:140px;font:inherit;font-size:18px;color:var(--hi);background:transparent;border:0;border-bottom:2px solid var(--fg);padding:8px 2px;min-height:44px}
+  .typo input:focus{outline:none;border-bottom-color:var(--hi)}
   .word{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px 12px;border:1px dashed var(--dim)}
   .word label{font-weight:700;color:var(--hi)}
   .word input{flex:1;min-width:140px;font:inherit;color:var(--hi);background:transparent;border:0;border-bottom:2px solid var(--fg);padding:8px 2px;min-height:44px}
   .word input:focus{outline:none;border-bottom-color:var(--hi)}
   @media (max-width:640px){
     #ovStart p{display:none} #ovStart h2{font-size:15px}
-    #ovWin,#ovPause{position:fixed;z-index:50;background:rgba(0,0,0,.92)}
-    #ovWin .row,#ovPause .row{flex-direction:column;width:100%;max-width:320px}
+    #ovWin,#ovPause,#ovArcade,#ovArcEnd{position:fixed;z-index:50;background:rgba(0,0,0,.92)}
+    #ovWin .row,#ovPause .row,#ovArcade .row,#ovArcEnd .row{flex-direction:column;width:100%;max-width:320px}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -107,13 +112,33 @@
       <div class="ov" id="ovStart">
         <h2 id="secTitle">SECTOR 0x0000</h2>
         <p class="desc">Your broken link <span class="path" id="linkLabel"></span> is now the terrain. Its letters are holographic: jump up through them, land on top, and move fast, because they <span class="k">crumble</span>. Grab the <span class="k">data packets</span>, stomp the <span class="k">bugs</span>, and reach the <span class="k">HOME portal</span>.</p>
-        <div class="row"><button class="btn big" id="play" type="button">&#9654; PLAY <span class="blink">(Enter)</span></button><button class="btn ghost big" id="playChase" type="button">&#9888; CHASE MODE</button></div>
+        <div class="row"><button class="btn big" id="play" type="button">&#9654; PLAY <span class="blink">(Enter)</span></button><button class="btn ghost big" id="playChase" type="button">&#9888; CHASE MODE</button><button class="btn ghost big" id="arcade1" type="button">ARCADE</button></div>
         <p class="small" id="ctrlHint">Arrows or A/D to move. Space, W or Up to jump, and press it again mid-air to double-jump. Hold Z to rewind time. Beat the 404 Monster to unlock HOME. In Chase mode, a deletion wave eats the level behind you.</p>
         <p class="small" id="rmNote" hidden>Reduced motion is on, so shake, flicker and glitch effects are off.</p>
       </div>
       <div class="ov" id="ovPause" hidden>
         <h2>PAUSED</h2>
         <div class="row"><button class="btn big" id="resume" type="button">Resume</button><button class="btn ghost big" id="restart" type="button">Restart</button><a class="btn ghost big" data-home href="/lost-sector-404/">Go home</a></div>
+      </div>
+      <div class="ov" id="ovArcade" hidden>
+        <h2>LOSTOS ARCADE</h2>
+        <p>Two more games made out of your broken link <span class="path" id="arcLabel"></span>.</p>
+        <div class="row">
+          <button class="btn big" id="gBreak" type="button">LINK BREAKOUT</button>
+          <button class="btn big" id="gTypo" type="button">TYPO FIXER</button>
+          <button class="btn ghost big" id="arcBack" type="button">Back to the level</button>
+        </div>
+        <p class="small"><b>Link Breakout:</b> the bricks are the letters of your URL. Arrows, mouse or touch move the paddle, and Space or a tap launches the ball.<br><b>Typo Fixer:</b> broken links fall from the sky. Type the real page each one meant, like <code>/abuot</code> &rarr; <code>about</code>, before it lands.</p>
+      </div>
+      <div class="ov" id="ovArcEnd" hidden aria-live="polite">
+        <h2 id="aeT">GAME OVER</h2>
+        <p id="aeP"></p>
+        <div class="row">
+          <button class="btn big" id="aeRetry" type="button">Play again</button>
+          <button class="btn ghost big" id="aeMenu" type="button">Arcade menu</button>
+          <button class="btn ghost big" id="aeLevel" type="button">Back to the level</button>
+          <a class="btn ghost big" data-home href="/lost-sector-404/">Go home</a>
+        </div>
       </div>
       <div class="ov" id="ovWin" hidden aria-live="polite">
         <h2 id="winT">WELCOME HOME</h2>
@@ -125,13 +150,18 @@
           <button class="btn ghost big" id="lost2" type="button">Get lost again</button>
           <button class="btn ghost big" id="share2" type="button">Copy challenge</button>
           <button class="btn ghost big" id="card" type="button">Save postcard</button>
+          <button class="btn ghost big" id="arcade2" type="button">ARCADE</button>
         </div>
       </div>
+    </div>
+    <div class="typo" id="typoBox" hidden>
+      <label for="typoIn">Type the real page name:</label>
+      <input id="typoIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="about">
     </div>
     <div class="pad" id="pad" aria-hidden="true">
       <button type="button" data-k="rew" aria-label="Rewind">&#10226;</button><button type="button" data-k="left">&#9664;</button><button type="button" data-k="right">&#9654;</button><button type="button" class="j" data-k="jump">JUMP</button>
     </div>
-    <p class="help"><kbd>&larr;</kbd><kbd>&rarr;</kbd> move · <kbd>Space</kbd> jump (twice = double-jump) · <kbd>Z</kbd> rewind · <kbd>Esc</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> sound</p>
+    <p class="help" id="help"><kbd>&larr;</kbd><kbd>&rarr;</kbd> move · <kbd>Space</kbd> jump (twice = double-jump) · <kbd>Z</kbd> rewind · <kbd>Esc</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> sound</p>
   </section>
 
   <form class="word" id="wordForm" autocomplete="off">
@@ -176,6 +206,7 @@ $('back').addEventListener('click', function (e) { e.preventDefault(); goBack();
 function say(t) { $('say').textContent = ''; setTimeout(function () { $('say').textContent = t; }, 30); }
 
 /* ================= did you mean ================= */
+var dymBest = null;
 function lev(a, b) {
   var m = a.length, n = b.length, d = [], i, j;
   for (i = 0; i <= m; i++) d[i] = [i]; for (j = 1; j <= n; j++) d[0][j] = j;
@@ -188,6 +219,7 @@ function lev(a, b) {
   var best = null, bd = 99;
   routes.forEach(function (r) { var dd = lev(seg, r.w); if (dd < bd) { bd = dd; best = r; } });
   var box = $('dym'), a; box.textContent = '';
+  if (seg && bd <= Math.max(1, Math.floor(best.w.length / 2))) dymBest = { shown: '/' + seg, ans: best.w };
   if (seg && bd <= Math.max(1, Math.floor(best.w.length / 2))) {
     box.appendChild(document.createTextNode('Did you mean '));
     a = document.createElement('a'); a.href = base + best.p; a.textContent = base + best.p; box.appendChild(a);
@@ -416,6 +448,7 @@ function update() {
   for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += q.g; q.vx *= 0.98; if (--q.l <= 0) parts.splice(i, 1); }
   for (i = 0; i < rain.length; i++) { rain[i].y += rain[i].v; if (rain[i].y > H) { rain[i].y = -6; rain[i].c = Math.random() < 0.5 ? '0' : '1'; } }
   if (shake > 0) shake *= 0.85; if (shake < 0.2) shake = 0; if (flash > 0) flash--;
+  if (mode !== 'run') { arcadeUpdate(); return; }
   if (!running || paused) return;
   if (input.rew && hist.length && !won) {
     rewinding = true; glitch = 0;
@@ -540,6 +573,7 @@ function hashN(n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 
 var t = 0;
 function draw() {
   t++;
+  if (mode !== 'run') { arcadeDraw(); compose(); return; }
   var sx = shake ? (Math.random() - 0.5) * shake * 2 : 0, sy = shake ? (Math.random() - 0.5) * shake * 2 : 0;
   var cx = Math.round(cam + sx), cy = Math.round(sy);
   var gr = bx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, pal.bg); gr.addColorStop(1, pal.deep);
@@ -664,7 +698,10 @@ function draw() {
   if (rewinding) { text('<< rewind', W - 46, H - 12, 1, pal.acc, t % 20 < 12 ? 1 : 0.4); }
   if (flash) { bx.fillStyle = pal.hi; bx.globalAlpha = flash * 0.03; bx.fillRect(0, 0, W, H); bx.globalAlpha = 1; }
 
-  // ---- compose to screen with cheap bloom ----
+  compose();
+}
+function compose() {
+  var i;
   var VW = view.width, VH = view.height;
   vx.imageSmoothingEnabled = false; vx.globalCompositeOperation = 'source-over'; vx.globalAlpha = 1;
   vx.drawImage(buf, 0, 0, VW, VH);
@@ -696,11 +733,182 @@ function loop(ts) {
 running = false;
 requestAnimationFrame(loop);
 
+/* ================= arcade ================= */
+var mode = 'run', arc = null, ptrX = null;
+var POOL = ['home', 'about', 'index', 'credits', 'contact', 'blog', 'search', 'help', 'login', 'pricing', 'docs', 'games', 'news', 'shop', 'careers', 'support', 'music', 'photos', 'events', 'team'];
+function typoOf(w) {
+  var a = w.split(''), k = Math.floor(Math.random() * 4), i = Math.floor(Math.random() * (a.length - 1)), c;
+  if (k === 0) { c = a[i]; a[i] = a[i + 1]; a[i + 1] = c; } else if (k === 1) a.splice(i, 1);
+  else if (k === 2) a.splice(i, 0, a[i]); else a[i] = 'qwertyuiopasdfghjklzxcvbnm'[Math.floor(Math.random() * 26)];
+  var o = a.join(''); return o === w ? w + w[w.length - 1] : o;
+}
+function arcBest(k) { try { return +localStorage.getItem('deadlink.arc.' + k + '.' + hex) || 0; } catch (e) { return 0; } }
+function setArcBest(k, v) { try { localStorage.setItem('deadlink.arc.' + k + '.' + hex, v); } catch (e) { } }
+var HELP_RUN = null;
+function setHelp(html) { if (HELP_RUN === null) HELP_RUN = $('help').innerHTML; $('help').innerHTML = html === null ? HELP_RUN : html; }
+function hideOv() { ['ovStart', 'ovPause', 'ovWin', 'ovArcade', 'ovArcEnd'].forEach(function (id) { $(id).hidden = true; }); }
+function openArcade() {
+  mode = 'run'; arc = null; running = false; paused = false; glitch = 0; rewinding = false;
+  input.left = input.right = input.jump = input.rew = false;
+  hideOv(); $('ovArcade').hidden = false; $('typoBox').hidden = true; $('pad').style.display = '';
+  $('arcLabel').textContent = labelText; $('gBreak').focus();
+}
+function backToLevel() {
+  mode = 'run'; arc = null; hideOv(); $('typoBox').hidden = true; $('pad').style.display = ''; setHelp(null);
+  reset(); $('ovStart').hidden = false; $('hudS').textContent = 'SECTOR 0x' + hex + ' · ' + sectorName; $('play').focus();
+}
+function startArcade(k) {
+  hideOv(); mode = k; parts = []; shake = 0; jumpBuf = 0; ptrX = null;
+  if (k === 'breakout') {
+    var txt = levelText.replace(/[^a-z0-9?_.\/-]/g, '').slice(0, 16) || '404';
+    var bw = Math.max(4, Math.min(8, Math.floor((W - 16) / (txt.length * 4)))), bh = bw - 1, lw = bw * 4;
+    var x0 = Math.round((W - (txt.length * lw - bw)) / 2), y0 = 34, bricks = [];
+    for (var i = 0; i < txt.length; i++) { var g = glyph(txt[i]);
+      for (var r = 0; r < 5; r++) for (var c = 0; c < 3; c++) if (g[r][c] === '#') bricks.push({ x: x0 + i * lw + c * bw, y: y0 + r * bh, w: bw - 1, h: bh - 1, alive: true, col: i % 2 ? pal.hi : pal.fg }); }
+    if (!bricks.length) { txt = '404'; return startArcade(k); }
+    setHelp('<kbd>&larr;</kbd><kbd>&rarr;</kbd>, mouse or touch to move the paddle · <kbd>Space</kbd> or tap to launch · <kbd>Esc</kbd> arcade menu');
+    arc = { k: k, bricks: bricks, left: bricks.length, pad: { x: W / 2 - 18, w: 36 }, ball: { x: W / 2, y: 160, vx: 0, vy: 0, stuck: true }, lives: 3, score: 0, frames: 0, wide: 0, drops: [], over: false, label: txt };
+    $('hudS').textContent = 'LINK BREAKOUT · ' + labelText;
+    $('typoBox').hidden = true; $('pad').style.display = '';
+    view.setAttribute('tabindex', '-1'); view.focus({ preventScroll: true });
+    say('Link Breakout. The bricks spell your broken link. Press Space to launch.');
+  } else {
+    setHelp('Type the real page name and it fixes itself · <kbd>Esc</kbd> arcade menu');
+    arc = { k: k, words: [], spawn: 30, lives: 3, score: 0, combo: 0, frames: 0, speed: 0.2, over: false, zaps: [], fixed: 0 };
+    if (dymBest) arc.words.push({ t: dymBest.shown, ans: dymBest.ans, x: 20, y: 16, vy: 0.16 });
+    $('hudS').textContent = 'TYPO FIXER · fix the broken links';
+    $('typoBox').hidden = false; $('typoIn').value = ''; $('pad').style.display = 'none';
+    $('typoIn').focus({ preventScroll: true });
+    say('Typo Fixer. Type the real page name for each falling broken link.');
+  }
+  if (window.innerWidth < 640) $('screen').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+}
+function endArcade(winR, title, msg) {
+  arc.over = true;
+  var b = arcBest(arc.k), nb = arc.score > b; if (nb) setArcBest(arc.k, arc.score);
+  $('aeT').textContent = title; $('aeP').textContent = msg + ' Score ' + arc.score + '. Best ' + Math.max(b, arc.score) + (nb && b ? ' (new record!)' : '') + '.';
+  setTimeout(function () { $('ovArcEnd').hidden = false; $('aeRetry').focus(); }, 500);
+  if (winR) sfx.win(); say(title + '. ' + $('aeP').textContent);
+}
+function arcHud(a, b) { $('hudP').textContent = a; $('hudT').textContent = b; }
+function arcadeUpdate() {
+  var a = arc; if (!a || a.over) return; a.frames++;
+  var i, b, PY = 166;
+  if (a.k === 'breakout') {
+    var tw = a.wide > 0 ? 56 : 36; if (a.wide > 0) a.wide--; a.pad.w += (tw - a.pad.w) * 0.2;
+    if (input.left) a.pad.x -= 3.4; if (input.right) a.pad.x += 3.4;
+    if (ptrX !== null) a.pad.x += (ptrX - a.pad.w / 2 - a.pad.x) * 0.35;
+    a.pad.x = Math.max(2, Math.min(W - 2 - a.pad.w, a.pad.x));
+    b = a.ball;
+    if (b.stuck) { b.x = a.pad.x + a.pad.w / 2 - 1.5; b.y = PY - 4;
+      if (jumpBuf > 0) { jumpBuf = 0; b.stuck = false; b.vx = (Math.random() - 0.5) * 1.6; b.vy = -2.4; sfx.jump(); } }
+    else { if (a.frames % 600 === 0) { b.vx *= 1.06; b.vy *= 1.06; }
+    for (var st = 0; st < 3; st++) {
+      b.x += b.vx / 3; b.y += b.vy / 3;
+      if (b.x < 1) { b.x = 1; b.vx = Math.abs(b.vx); } if (b.x > W - 4) { b.x = W - 4; b.vx = -Math.abs(b.vx); }
+      if (b.y < 14) { b.y = 14; b.vy = Math.abs(b.vy); }
+      if (b.vy > 0 && b.y + 3 >= PY && b.y + 3 <= PY + 6 && b.x + 3 >= a.pad.x && b.x <= a.pad.x + a.pad.w) {
+        var rel = ((b.x + 1.5) - (a.pad.x + a.pad.w / 2)) / (a.pad.w / 2), sp = Math.min(3.6, Math.hypot(b.vx, b.vy) + 0.04);
+        rel = Math.max(-0.95, Math.min(0.95, rel)); b.vx = rel * sp * 0.85; b.vy = -Math.sqrt(sp * sp - b.vx * b.vx); b.y = PY - 3;
+        tone(440, 0.05, 'square', 0.035); burst(b.x + 1, PY, 5, pal.hi, 0.8);
+      }
+      for (i = 0; i < a.bricks.length; i++) { var k = a.bricks[i]; if (!k.alive) continue;
+        if (b.x + 3 > k.x && b.x < k.x + k.w + 1 && b.y + 3 > k.y && b.y < k.y + k.h + 1) {
+          k.alive = false; a.left--; a.score += 10 + a.frames % 7; var pcx = b.x + 1.5 - b.vx / 3;
+          if (pcx > k.x && pcx < k.x + k.w + 1) b.vy = -b.vy; else b.vx = -b.vx;
+          burst(k.x + k.w / 2, k.y + k.h / 2, 8, k.col, 1.3); shake = reduce ? 0 : 1.5; tone(660 + (k.y - 30) * 12, 0.05, 'square', 0.03);
+          if (Math.random() < 0.08) a.drops.push({ x: k.x + k.w / 2, y: k.y });
+          break; } }
+      if (b.y > H + 4) { a.lives--; shake = reduce ? 0 : 6; sfx.die(); b.stuck = true;
+        if (a.lives <= 0) { endArcade(false, 'LINK LOST', 'The ball fell through the broken link.'); return; } break; }
+    } }
+    for (i = a.drops.length - 1; i >= 0; i--) { var d = a.drops[i]; d.y += 1.1;
+      if (d.y > PY - 3 && d.y < PY + 5 && d.x > a.pad.x - 2 && d.x < a.pad.x + a.pad.w + 2) { a.wide = 600; a.drops.splice(i, 1); sfx.secret(); say('Wide paddle!'); continue; }
+      if (d.y > H) a.drops.splice(i, 1); }
+    if (a.left <= 0) { a.score += a.lives * 100; endArcade(true, 'LINK REPAIRED', 'You smashed every letter of "' + a.label + '".'); }
+    if (a.frames % 6 === 0) arcHud('SCORE ' + a.score, 'LIVES ' + a.lives);
+  } else {
+    if (--a.spawn <= 0) {
+      var w = POOL[Math.floor(Math.random() * POOL.length)], tt = '/' + typoOf(w);
+      a.words.push({ t: tt, ans: w, x: 6 + Math.random() * Math.max(10, W - 12 - tt.length * 8), y: 14, vy: a.speed * (0.8 + Math.random() * 0.4) });
+      a.spawn = Math.max(55, 150 - Math.floor(a.frames / 30)); a.speed = Math.min(0.6, 0.2 + a.frames / 7000);
+    }
+    for (i = a.words.length - 1; i >= 0; i--) { var wd = a.words[i]; wd.y += wd.vy;
+      if (wd.y > 146) { a.words.splice(i, 1); a.lives--; a.combo = 0; shake = reduce ? 0 : 5; sfx.die(); burst(wd.x + wd.t.length * 4, 150, 16, pal.bug, 1.6);
+        say('A broken link landed. ' + a.lives + ' lives left.');
+        if (a.lives <= 0) { endArcade(false, 'LINKS LANDED', 'You fixed ' + a.fixed + ' broken links.'); return; } } }
+    for (i = a.zaps.length - 1; i >= 0; i--) if (--a.zaps[i].l <= 0) a.zaps.splice(i, 1);
+    if (a.frames % 6 === 0) arcHud('SCORE ' + a.score, 'LIVES ' + a.lives + (a.combo > 1 ? ' · x' + a.combo : ''));
+  }
+}
+function typoCheck() {
+  var a = arc; if (!a || a.k !== 'typo' || a.over) return;
+  var v = $('typoIn').value.trim().toLowerCase().replace(/^\/+/, '');
+  for (var i = 0; i < a.words.length; i++) if (a.words[i].ans === v) {
+    var wd = a.words[i]; a.words.splice(i, 1); a.combo++; a.fixed++;
+    a.score += Math.round(wd.ans.length * 10 * (1 + (a.combo - 1) * 0.5));
+    a.zaps.push({ x: wd.x + wd.t.length * 4, y: wd.y + 5, l: 14 }); burst(wd.x + wd.t.length * 4, wd.y + 5, 22, pal.acc, 1.8);
+    flash = 3; sfx.pk(); $('typoIn').value = ''; say('Fixed: /' + wd.ans); return;
+  }
+}
+function arcadeDraw() {
+  var a = arc, i, sx = shake ? (Math.random() - 0.5) * shake * 2 : 0, sy = shake ? (Math.random() - 0.5) * shake * 2 : 0;
+  var gr = bx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, pal.bg); gr.addColorStop(1, pal.deep); bx.fillStyle = gr; bx.fillRect(0, 0, W, H);
+  for (i = 0; i < stars.length; i++) { var s2 = stars[i]; bx.globalAlpha = 0.25 + 0.4 * Math.abs(Math.sin(t * 0.02 + s2.b * 9)); bx.fillStyle = pal.hi; bx.fillRect(s2.x | 0, s2.y | 0, 1, 1); }
+  bx.globalAlpha = 1;
+  for (i = 0; i < rain.length; i++) { var rr = rain[i]; text(rr.c, Math.round(rr.x), Math.round(rr.y), 1, pal.fg, 0.14); }
+  bx.save(); bx.translate(Math.round(sx), Math.round(sy));
+  if (a && a.k === 'breakout') {
+    for (i = 0; i < a.bricks.length; i++) { var k = a.bricks[i]; if (!k.alive) continue;
+      bx.fillStyle = k.col; bx.globalAlpha = 0.85 + 0.15 * Math.sin(t * 0.06 + k.x * 0.1); bx.fillRect(k.x, k.y, k.w, k.h);
+      bx.globalAlpha = 1; bx.fillStyle = pal.hi; bx.fillRect(k.x, k.y, k.w, 1); }
+    for (i = 0; i < a.drops.length; i++) { var d = a.drops[i]; bx.fillStyle = pal.acc; bx.fillRect(Math.round(d.x) - 2, Math.round(d.y) - 2, 4, 4); }
+    bx.fillStyle = a.wide > 0 ? pal.acc : pal.hi; bx.fillRect(Math.round(a.pad.x), 166, Math.round(a.pad.w), 4);
+    bx.fillStyle = pal.fg; bx.fillRect(Math.round(a.pad.x) + 2, 170, Math.round(a.pad.w) - 4, 1);
+    bx.fillStyle = pal.hi; bx.fillRect(Math.round(a.ball.x), Math.round(a.ball.y), 3, 3);
+    bx.globalAlpha = 0.3; bx.fillRect(Math.round(a.ball.x - a.ball.vx * 2), Math.round(a.ball.y - a.ball.vy * 2), 3, 3); bx.globalAlpha = 1;
+    if (a.ball.stuck && !a.over) text('space / tap to launch', W / 2 - 42, 120, 1, pal.fg, t % 40 < 26 ? 1 : 0.3);
+  } else if (a) {
+    bx.fillStyle = pal.bug; for (i = 0; i < W; i += 6) bx.fillRect(i, 152, 3, 1);
+    for (i = 0; i < a.zaps.length; i++) { var z = a.zaps[i]; bx.strokeStyle = pal.acc; bx.globalAlpha = z.l / 14; bx.lineWidth = 2;
+      bx.beginPath(); bx.moveTo(W / 2, H - 6); bx.lineTo(z.x, z.y); bx.stroke(); bx.globalAlpha = 1; }
+    for (i = 0; i < a.words.length; i++) { var wd = a.words[i], wl = wd.t.length * 8, danger = wd.y > 110;
+      bx.fillStyle = 'rgba(0,0,0,.6)'; bx.fillRect(Math.round(wd.x) - 3, Math.round(wd.y) - 3, wl + 4, 16);
+      bx.strokeStyle = danger ? pal.bug : pal.dim; bx.lineWidth = 1; bx.strokeRect(Math.round(wd.x) - 2.5, Math.round(wd.y) - 2.5, wl + 3, 15);
+      text(wd.t, Math.round(wd.x), Math.round(wd.y), 2, danger && t % 10 < 5 ? pal.bug : pal.hi, 1); }
+    var v = '/' + ($('typoIn').value || '').toLowerCase().replace(/^\/+/, '').slice(0, 14);
+    text(v + (t % 30 < 15 ? '_' : ''), W / 2 - v.length * 4, H - 20, 2, pal.acc, 1);
+    if (a.frames < 200) text('type the real page name', W / 2 - 46, 70, 1, pal.fg, 0.8);
+  }
+  for (i = 0; i < parts.length; i++) { var q = parts[i]; bx.globalAlpha = Math.min(1, q.l / 20); bx.fillStyle = q.c; bx.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); }
+  bx.globalAlpha = 1; bx.restore();
+  if (flash) { bx.fillStyle = pal.hi; bx.globalAlpha = flash * 0.03; bx.fillRect(0, 0, W, H); bx.globalAlpha = 1; }
+}
+view.addEventListener('pointermove', function (e) { if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; } });
+view.addEventListener('pointerdown', function (e) { if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; jumpBuf = 8; } });
+$('typoIn').addEventListener('input', typoCheck);
+$('typoIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); typoCheck(); $('typoIn').value = ''; } });
+$('arcade1').addEventListener('click', openArcade); $('arcade2').addEventListener('click', openArcade);
+$('gBreak').addEventListener('click', function () { startArcade('breakout'); });
+$('gTypo').addEventListener('click', function () { startArcade('typo'); });
+$('arcBack').addEventListener('click', backToLevel); $('aeLevel').addEventListener('click', backToLevel);
+$('aeMenu').addEventListener('click', openArcade);
+$('aeRetry').addEventListener('click', function () { startArcade(arc ? arc.k : 'breakout'); });
+
 /* ================= input ================= */
 function inGame() { var a = document.activeElement; return running && !paused && !won && (!a || a === document.body || a === view || a.id === 'play'); }
 var KL = ['ArrowLeft', 'a', 'A'], KR = ['ArrowRight', 'd', 'D'], KJ = [' ', 'ArrowUp', 'w', 'W', 'k', 'K'], KZ = ['z', 'Z', 'Shift'];
 document.addEventListener('keydown', function (e) {
   var k = e.key;
+  if (mode !== 'run') {
+    if (k === 'Escape') { e.preventDefault(); openArcade(); return; }
+    if (mode === 'breakout' && arc && !arc.over) {
+      if (KL.indexOf(k) >= 0) { input.left = true; ptrX = null; e.preventDefault(); }
+      if (KR.indexOf(k) >= 0) { input.right = true; ptrX = null; e.preventDefault(); }
+      if (k === ' ' || k === 'ArrowUp' || k === 'Enter') { jumpBuf = 8; e.preventDefault(); }
+    }
+    return;
+  }
   var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
   if (!running && k === 'Enter' && !$('ovStart').hidden && !typing) { e.preventDefault(); start(document.activeElement && document.activeElement.id === 'playChase' ? 'chase' : 'normal'); return; }
   if ((k === 'Escape' || k === 'p' || k === 'P') && running && !won) { e.preventDefault(); togglePause(); return; }
@@ -724,7 +932,7 @@ var touch = ('ontouchstart' in window) || (window.matchMedia && window.matchMedi
 if (touch) { $('play').innerHTML = '&#9654; PLAY'; $('ctrlHint').hidden = true; $('pad').classList.add('on'); $('ctrlHint').textContent = 'Use the buttons under the screen. Tap JUMP again mid-air to double-jump.'; }
 document.querySelectorAll('#pad button').forEach(function (btn) {
   var k = btn.getAttribute('data-k');
-  var down = function (e) { e.preventDefault(); btn.classList.add('down'); if (!running && !$('ovStart').hidden) { start('normal'); } if (k === 'jump') { jumpBuf = 8; input.jump = true; } else input[k] = true; };
+  var down = function (e) { e.preventDefault(); btn.classList.add('down'); if (mode === 'run' && !running && !$('ovStart').hidden) { start('normal'); } if (k === 'jump') { jumpBuf = 8; input.jump = true; } else input[k] = true; };
   var up = function (e) { e.preventDefault(); btn.classList.remove('down'); input[k] = false; };
   btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
 });
@@ -776,7 +984,7 @@ $('card').addEventListener('click', function () {
   try { a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('toast').textContent = 'Postcard saved.'; }
   catch (err) { $('toast').textContent = 'Could not save the postcard in this browser.'; }
 });
-if (/[?&]debug\b/.test(location.search)) window.__dl = { dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
+if (/[?&]debug\b/.test(location.search)) window.__dl = { arc: function () { return arc && { k: arc.k, over: arc.over, score: arc.score, lives: arc.lives, left: arc.left, words: arc.words && arc.words.map(function (w) { return w.ans; }), ball: arc.ball, pad: arc.pad }; }, mode: function () { return mode; }, dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
 })();
 </script>
 </body>
