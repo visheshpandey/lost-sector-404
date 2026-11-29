@@ -892,7 +892,8 @@ function arcadeDraw() {
       text(wd.t, Math.round(wd.x), Math.round(wd.y), 2, danger && t % 10 < 5 ? pal.bug : pal.hi, 1); }
     var v = '/' + ($('typoIn').value || '').toLowerCase().replace(/^\/+/, '').slice(0, 14);
     text(v + (t % 30 < 15 ? '_' : ''), W / 2 - v.length * 4, H - 20, 2, pal.acc, 1);
-    if (a.frames < 200) text('type the real page name', W / 2 - 46, 70, 1, pal.fg, 0.8);
+    if (a.frames < 260) text('type the real page name', W / 2 - 46, 70, 1, pal.fg, 0.8);
+    if (touch && document.activeElement !== $('typoIn')) text('tap here to type', W / 2 - 32, 84, 1, pal.acc, t % 40 < 26 ? 1 : 0.4);
   }
   for (i = 0; i < parts.length; i++) { var q = parts[i]; bx.globalAlpha = Math.min(1, q.l / 20); bx.fillStyle = q.c; bx.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); }
   bx.globalAlpha = 1; bx.restore();
@@ -1015,7 +1016,7 @@ view.addEventListener('pointerup', function (e) { if (mode === 'bow' && arc) { b
 document.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { launch(b.getAttribute('data-pick')); }); });
 $('pMenu').addEventListener('click', openBow);
 view.addEventListener('pointermove', function (e) { if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; } });
-view.addEventListener('pointerdown', function (e) { if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; jumpBuf = 8; } });
+view.addEventListener('pointerdown', function (e) { if (mode === 'typo') { e.preventDefault(); $('typoIn').focus({ preventScroll: true }); return; } if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; jumpBuf = 8; } });
 $('typoIn').addEventListener('input', typoCheck);
 $('typoIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); typoCheck(); $('typoIn').value = ''; } });
 $('arcade1').addEventListener('click', openArcade); $('arcade2').addEventListener('click', openArcade);
@@ -1044,6 +1045,13 @@ document.addEventListener('keydown', function (e) {
   }
   if (mode !== 'run') {
     if (k === 'Escape') { e.preventDefault(); openArcade(); return; }
+    // Typo Fixer: typing always reaches the game, even if the box lost focus (e.g. after clicking the screen)
+    if (mode === 'typo' && arc && !arc.over && document.activeElement !== $('typoIn') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      var ae = document.activeElement, other = ae && ae.tagName === 'INPUT';
+      if (!other && k.length === 1 && k !== ' ') { e.preventDefault(); $('typoIn').focus({ preventScroll: true }); $('typoIn').value += k; typoCheck(); return; }
+      if (!other && k === 'Backspace') { e.preventDefault(); $('typoIn').focus({ preventScroll: true }); $('typoIn').value = $('typoIn').value.slice(0, -1); return; }
+      if (!other && k === 'Enter') { e.preventDefault(); $('typoIn').value = ''; $('typoIn').focus({ preventScroll: true }); return; }
+    }
     if (mode === 'breakout' && arc && !arc.over) {
       if (KL.indexOf(k) >= 0) { input.left = true; ptrX = null; e.preventDefault(); }
       if (KR.indexOf(k) >= 0) { input.right = true; ptrX = null; e.preventDefault(); }
