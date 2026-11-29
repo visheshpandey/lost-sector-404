@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOSTOS · Every wrong URL is a world</title>
+<meta name="description" content="A haX.baby 404 Hackathon entry. Every wrong address on this site boots its own lost sector.">
+<meta name="theme-color" content="#050a06">
+<style>
+  body{margin:0;min-height:100vh;background:radial-gradient(ellipse at center,#07110a,#020403 80%);color:#7dff9b;font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;text-shadow:0 0 6px rgba(125,255,155,.45);line-height:1.55}
+  main{max-width:680px;margin:0 auto;padding:32px 16px}
+  h1{color:#e6ffec;font-size:clamp(24px,6vw,36px);margin:0 0 8px}
+  a{color:#e6ffec}
+  .btn{display:inline-flex;align-items:center;min-height:44px;margin:6px 8px 6px 0;padding:8px 14px;border:2px solid #7dff9b;background:#7dff9b;color:#040805;text-decoration:none;font-weight:700;text-shadow:none}
+  .btn.ghost{background:transparent;color:#7dff9b}
+  a:focus-visible{outline:3px solid #e6ffec;outline-offset:3px}
+  pre{overflow:hidden;font-size:clamp(10px,2.8vw,14px)}
+  code{color:#e6ffec}
+</style>
+</head>
+<body>
+<main>
+<pre aria-hidden="true">  _     ___  ____ _____ ___  ____
+ | |   / _ \/ ___|_   _/ _ \/ ___|
+ | |  | | | \___ \ | || | | \___ \
+ | |__| |_| |___) || || |_| |___) |
+ |_____\___/|____/ |_| \___/|____/  v4.04</pre>
+<h1>Every wrong URL is a world.</h1>
+<p>This is the homepage, and the only boring page here. Type any address that doesn't exist and LOSTOS boots a <strong>lost sector</strong> built from your typo: its own landscape, resident, weather, colour, and a hidden file to recover by tuning the signal.</p>
+<p>Try a few. No two are the same.</p>
+<p>
+  <a class="btn" href="/lost-sector-404/this-page-does-not-exist">Take a wrong turn</a>
+  <a class="btn ghost" href="/lost-sector-404/deep/nested/missing/route">A deeper one</a>
+  <a class="btn ghost" href="/lost-sector-404/abuot">A typo</a>
+  <a class="btn ghost" href="/lost-sector-404/about/">About</a>
+</p>
+<p>Or type your own: <code>/lost-sector-404/</code><em>anything</em></p>
+</main>
+<script>
+// Keep links working if deployed at the domain root instead of /lost-sector-404/.
+(function(){var B='/lost-sector-404/';if(location.pathname.indexOf(B)!==0){document.querySelectorAll('a[href^="'+B+'"]').forEach(function(a){a.setAttribute('href','/'+a.getAttribute('href').slice(B.length));});}})();
+</script>
+</body>
+</html>

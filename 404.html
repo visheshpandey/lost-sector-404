@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · Lost Sector · LOSTOS</title>
+<meta name="description" content="This page doesn't exist. Every wrong address on this site boots its own lost sector. Explore it, or go home.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050a06">
+<!-- Fully self-contained (no external requests) so it renders identically at any missing path, at any depth. -->
+<style>
+  :root{
+    --bg:#040805; --panel:#07110a; --fg:#7dff9b; --hi:#e6ffec; --dim:#3d8f57;
+    --glow:rgba(125,255,155,.45); --warn:#ffcf5c;
+    --mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;
+  }
+  body.p-amber{--fg:#ffb347;--hi:#fff1dc;--dim:#a8742c;--glow:rgba(255,179,71,.45)}
+  body.p-cyan{--fg:#6ff3ff;--hi:#e4fdff;--dim:#3a96a0;--glow:rgba(111,243,255,.45)}
+  body.p-magenta{--fg:#ff8ae0;--hi:#ffe9f8;--dim:#a8568f;--glow:rgba(255,138,224,.45)}
+  body.p-ice{--fg:#b9d4ff;--hi:#f2f6ff;--dim:#6f86ad;--glow:rgba(185,212,255,.45)}
+  body.gold{--fg:#ffd84d;--hi:#fffbe6;--dim:#b8962a;--glow:rgba(255,216,77,.55)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg)}
+  body{color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.5;min-height:100vh;text-shadow:0 0 6px var(--glow)}
+  a{color:var(--hi)}
+  :focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .wrap{max-width:860px;margin:0 auto;padding:12px 14px 40px}
+
+  /* Top bar: the escape route is always visible, before anything else */
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--dim);padding-bottom:10px}
+  .brand{font-weight:700;letter-spacing:.08em}
+  .brand b{color:var(--hi)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{font:inherit;font-weight:700;color:var(--bg);background:var(--fg);border:2px solid var(--fg);padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;text-shadow:none;box-shadow:0 0 12px var(--glow)}
+  .btn.ghost{background:transparent;color:var(--fg);text-shadow:0 0 6px var(--glow)}
+  .btn:hover{filter:brightness(1.15)}
+
+  .notice h1{font-size:clamp(20px,5.4vw,30px);margin:16px 0 6px;color:var(--hi)}
+  .notice p{margin:6px 0}
+  code,.path{color:var(--hi);overflow-wrap:anywhere;background:rgba(255,255,255,.06);padding:0 4px}
+  .dym{border-left:3px solid var(--fg);padding:4px 10px;margin:10px 0}
+
+  /* CRT */
+  .crt{position:relative;margin-top:14px;background:radial-gradient(ellipse at center,var(--panel),#020403 85%);border:2px solid var(--dim);border-radius:18px;padding:14px;overflow:hidden;box-shadow:inset 0 0 50px rgba(0,0,0,.9),0 0 22px var(--glow)}
+  .crt::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.28) 2px 3px);z-index:3}
+  .crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55));z-index:3}
+  .crt.on{animation:flick 6s infinite}
+  .boot{min-height:6.5em;white-space:pre-wrap;color:var(--dim);font-size:13px}
+  .boot .ok{color:var(--fg)} .boot .bad{color:var(--warn)}
+  .title{margin:8px 0 2px;font-size:clamp(16px,4.4vw,22px);color:var(--hi)}
+  .meta{font-size:12px;color:var(--dim);margin:0 0 8px}
+  pre.scene{margin:0;font-family:var(--mono);font-size:clamp(11px,2.9vw,16px);line-height:1.15;white-space:pre;overflow:hidden;color:var(--fg);min-height:15em}
+  .story p{margin:6px 0}
+  .tuner{margin-top:12px;display:grid;gap:6px}
+  .tuner label{font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--fg);height:44px;cursor:pointer;background:transparent}
+  .meter{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+  .bars{letter-spacing:2px}
+  .found{margin-top:12px;border:2px solid var(--fg);padding:10px 12px;background:rgba(255,255,255,.04)}
+  .found[hidden],.secret[hidden]{display:none}
+  .found h2,.secret h2{margin:0 0 4px;font-size:17px;color:var(--hi)}
+  .secret{margin-top:12px;border:2px dashed var(--hi);padding:10px 12px}
+
+  /* Terminal */
+  .term{margin-top:16px;border:1px solid var(--dim);background:#020402;padding:10px 12px}
+  .term h2{margin:0 0 6px;font-size:14px;color:var(--dim);font-weight:400}
+  .log{max-height:220px;overflow:auto;white-space:pre-wrap;font-size:14px;margin:0 0 6px}
+  .log .u{color:var(--hi)} .log .e{color:var(--warn)}
+  .prompt{display:flex;gap:8px;align-items:center}
+  .prompt span{color:var(--hi);white-space:nowrap}
+  .prompt input{flex:1;min-width:0;font:inherit;color:var(--hi);background:transparent;border:0;border-bottom:1px solid var(--dim);padding:8px 2px;min-height:44px;caret-color:var(--fg)}
+  .prompt input:focus{outline:none;border-bottom-color:var(--hi)}
+
+  .foot{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
+  .frag{letter-spacing:.06em}
+  .small{font-size:12px;color:var(--dim)}
+
+  @keyframes flick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.9}94%{opacity:1}97%{opacity:.95}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="p-green">
+<a class="sr" href="#cmd">Skip to terminal</a>
+<div class="wrap">
+
+  <header class="bar">
+    <div class="brand">LOSTOS <b>v4.04</b></div>
+    <nav class="btns" aria-label="Ways out">
+      <a class="btn" data-home href="/lost-sector-404/">Home</a>
+      <a class="btn ghost" id="back" href="/lost-sector-404/">Back</a>
+      <button class="btn ghost" id="mute" type="button" aria-pressed="false">Sound: off</button>
+    </nav>
+  </header>
+
+  <section class="notice" aria-labelledby="h">
+    <h1 id="h">404: this page doesn't exist</h1>
+    <p>Nothing lives at <span class="path" id="path">this address</span>. It may have moved, been deleted, or been typed a little wrong.</p>
+    <p class="dym" id="dym">Home is always one click away, at the top.</p>
+    <p>On this site, every wrong address boots its own <strong>lost sector</strong>, a tiny world built from what you typed. Explore yours below, or leave any time.</p>
+  </section>
+
+  <section class="crt" id="crt" aria-labelledby="title">
+    <div class="boot" id="boot" aria-hidden="true"></div>
+    <h2 class="title" id="title">Lost sector</h2>
+    <p class="meta" id="meta"></p>
+    <pre class="scene" id="scene" aria-hidden="true"></pre>
+    <p class="sr" id="scenedesc"></p>
+    <div class="story" id="story"></div>
+
+    <div class="tuner">
+      <label for="tuner">Signal tuner: slide until the static clears</label>
+      <input type="range" id="tuner" min="0" max="100" value="50" aria-describedby="sig">
+      <div class="meter"><span>SIGNAL <span class="bars" id="bars" aria-hidden="true">[.....]</span></span><span id="sig" aria-live="polite">Signal is weak. Keep tuning.</span></div>
+    </div>
+
+    <div class="found" id="found" hidden aria-live="polite">
+      <h2 id="foundT">File recovered</h2>
+      <p id="foundP"></p>
+    </div>
+    <div class="secret" id="secret" hidden aria-live="polite">
+      <h2>ROOT KEY ASSEMBLED</h2>
+      <p>You recovered fragments from three different lost sectors. Here's the secret: the homepage got lost once too. That's why every wrong turn here builds a new place instead of a wall. Type <code>sudo home</code> in the terminal for the VIP exit.</p>
+    </div>
+  </section>
+
+  <section class="term" aria-labelledby="th">
+    <h2 id="th">TERMINAL: type <code>help</code>, or <code>home</code> to leave</h2>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <form class="prompt" id="form" autocomplete="off">
+      <span aria-hidden="true">lost@sector:~$</span>
+      <label class="sr" for="cmd">Terminal command</label>
+      <input id="cmd" name="cmd" spellcheck="false" autocapitalize="off" placeholder="help">
+    </form>
+  </section>
+
+  <footer class="foot">
+    <span class="frag" id="frag">FRAGMENTS 0/3</span>
+    <span class="btns">
+      <button class="btn ghost" id="again" type="button">Get lost again</button>
+      <button class="btn ghost" id="share" type="button">Copy this sector's link</button>
+    </span>
+  </footer>
+  <p class="small" id="toast" aria-live="polite"></p>
+  <p class="small">No trackers, no cookies, sound stays off until you turn it on. <a id="about" href="/lost-sector-404/about/">About and credits</a></p>
+  <noscript><p>JavaScript is off, so the lost sector can't boot. The Home link at the top still works.</p></noscript>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- where are we ---------- */
+  var BASE = '/lost-sector-404/';
+  var base = location.pathname.indexOf(BASE) === 0 ? BASE : '/';
+  var raw = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : location.pathname;
+  var rel; try { rel = decodeURIComponent(raw); } catch (e) { rel = raw; }
+  rel = rel.replace(/\/+$/, '');
+  var shown; try { shown = decodeURIComponent(location.pathname); } catch (e) { shown = location.pathname; }
+  $('path').textContent = shown + location.search;
+  document.querySelectorAll('[data-home]').forEach(function (a) { a.href = base; });
+  $('back').href = base; $('about').href = base + 'about/';
+  function goHome() { location.href = base; }
+  function goBack() {
+    // A fresh tab has no history (and arrivals from other sites shouldn't be bounced away), so fall back to home.
+    var sameSite = document.referrer && document.referrer.indexOf(location.origin) === 0;
+    if (history.length > 1 && sameSite) history.back(); else goHome();
+  }
+  $('back').addEventListener('click', function (e) { e.preventDefault(); goBack(); });
+
+  /* ---------- seeded randomness from the URL ---------- */
+  function hash(s) { var h = 2166136261 >>> 0; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var key = (rel || '(blank)').toLowerCase();
+  var seed = hash(key);
+  var R = rng(seed);
+  var pick = function (arr) { return arr[Math.floor(R() * arr.length)]; };
+  var hex = ('0000' + (seed & 0xffff).toString(16).toUpperCase()).slice(-4);
+
+  var palettes = ['p-green', 'p-amber', 'p-cyan', 'p-magenta', 'p-ice'];
+  var palette = pick(palettes);
+  var adj = ['Humming', 'Drowned', 'Velvet', 'Forgotten', 'Upside-down', 'Whispering', 'Overclocked', 'Sleepy', 'Fractal', 'Rusted', 'Glass', 'Inverted', 'Lonely', 'Electric', 'Paper', 'Midnight', 'Buffering', 'Haunted-ish'];
+  var noun = ['Archive', 'Dunes', 'Lighthouse', 'Server Farm', 'Orchard', 'Cathedral', 'Swamp', 'Library', 'Harbor', 'Observatory', 'Glacier', 'Bazaar', 'Junkyard', 'Garden', 'Station', 'Canyon', 'Cache', 'Recycle Bin'];
+  var weather = ['It is raining semicolons.', 'A cold wind of dropped packets blows east.', 'The sky renders at 4 frames per second.', 'Fog of uncompressed bitmaps hangs low.', 'Two moons. One of them is a loading spinner.', 'It smells faintly of warm CRT dust.'];
+  var daemons = [
+    { name: 'a lost cursor named Blinky', art: ['|>_'] },
+    { name: 'a moth that ate a stack trace', art: ['\\(o)/'] },
+    { name: 'a retired screensaver', art: ['<(o.o)>'] },
+    { name: 'a daemon who misplaced its PID', art: ['{-.-}'] },
+    { name: 'a dial-up tone from 1997, still waiting', art: ['~(@_@)~'] },
+    { name: 'a semicolon that ran away from home', art: ['(;_;)'] },
+    { name: 'a very small, very polite robot', art: ['[^_^]'] },
+    { name: 'a cat that walked across the keyboard', art: ['=^.^='] }
+  ];
+  var items = ['the last save file of a game nobody finished', 'a 64x64 JPEG of a sunset', 'the Wi-Fi password to a router from 2003', 'a love letter saved as untitled.txt', 'half of a MIDI song', 'the coordinates of the real homepage', 'a bookmark to a site that no longer exists', 'the first email anyone ever replied-all to'];
+  var structures = [
+    ['  /\\  ', '  ||  ', ' /__\\ ', ' |[]| '],
+    ['  |   ', '  |=  ', '  |   ', ' _|_  '],
+    [' .--. ', ' |  | ', ' |  | '],
+    [' [==] ', ' [==] ', ' [==] ', ' [==] '],
+    [' \\_/  ', '  |   ', ' _|_  '],
+    ['  []  ', ' [  ] ', '[    ]']
+  ];
+  var daemon = pick(daemons), item = pick(items), struct = pick(structures);
+  var name = 'The ' + pick(adj) + ' ' + pick(noun);
+  var wx = pick(weather);
+  var target = 8 + Math.floor(R() * 84);
+  var sceneSeed = Math.floor(R() * 1e9);
+  var fragId = 'F' + hex;
+
+  document.body.className = palette;
+  var label = rel ? ('"' + (rel.length > 40 ? rel.slice(0, 40) + '…' : rel) + '"') : 'a blank address';
+  $('title').textContent = 'SECTOR 0x' + hex + ': ' + name;
+  $('meta').textContent = 'built from ' + label + ' · palette ' + palette.slice(2) + ' · visitor #' + (seed % 9973);
+  var story = [
+    'Somebody typed ' + label + ' and the network couldn\'t find it, so it built this place instead. ' + wx,
+    'Here lives ' + daemon.name + '. It is guarding ' + item + ', but the signal is too noisy to read it.',
+    'Tune the dial until the static clears to recover the file. Every wrong URL is a different sector with a different file.'
+  ];
+  story.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; $('story').appendChild(p); });
+  $('scenedesc').textContent = 'A retro terminal landscape: hills, stars, a small structure, and ' + daemon.name + ', partly hidden by static.';
+
+  /* ---------- scene ---------- */
+  var ROWS = 13, grid = null, cols = 48;
+  function measureCols() {
+    var pre = $('scene'), s = document.createElement('span');
+    s.textContent = 'MMMMMMMMMM'; s.style.visibility = 'hidden'; s.style.position = 'absolute';
+    pre.appendChild(s); var cw = s.getBoundingClientRect().width / 10; pre.removeChild(s);
+    var w = pre.clientWidth || 320;
+    return Math.max(26, Math.min(72, Math.floor(w / (cw || 8))));
+  }
+  function stamp(g, art, x, bottom) {
+    for (var i = 0; i < art.length; i++) {
+      var y = bottom - art.length + i; if (y < 0) continue;
+      for (var j = 0; j < art[i].length; j++) { var c = art[i][j]; if (c !== ' ' && g[y] && x + j < cols) g[y][x + j] = c; }
+    }
+  }
+  function build() {
+    var r = rng(sceneSeed), g = [], x, y;
+    cols = measureCols();
+    for (y = 0; y < ROWS; y++) { g.push([]); for (x = 0; x < cols; x++) g[y].push(' '); }
+    for (y = 0; y < 6; y++) for (x = 0; x < cols; x++) if (r() < 0.045) g[y][x] = r() < 0.7 ? '.' : (r() < 0.5 ? '*' : '+');
+    var mx = 2 + Math.floor(r() * (cols - 6)); g[1][mx] = '('; g[1][mx + 1] = ')';
+    var h = [], cur = 3 + Math.floor(r() * 3);
+    for (x = 0; x < cols; x++) { var d = r(); cur += d < 0.3 ? -1 : (d < 0.6 ? 1 : 0); cur = Math.max(2, Math.min(6, cur)); h.push(cur); }
+    for (x = 0; x < cols; x++) {
+      var top = ROWS - h[x];
+      for (y = top + 1; y < ROWS; y++) { var dd = y - top; g[y][x] = dd < 2 ? '.' : (dd < 3 ? ':' : (dd < 4 ? '%' : '#')); }
+      var nx = x + 1 < cols ? h[x + 1] : h[x], px = x > 0 ? h[x - 1] : h[x];
+      g[top][x] = nx > h[x] ? '/' : (px > h[x] ? '\\' : '_');
+    }
+    var sw = struct[0].length;
+    var sx = 2 + Math.floor(r() * Math.max(1, Math.floor(cols / 2) - sw - 2));
+    var stop = ROWS - Math.max.apply(null, h.slice(sx, sx + sw));
+    stamp(g, struct, sx, stop);
+    var dart = daemon.art, dw = dart[0].length;
+    var dx = Math.floor(cols / 2) + 2 + Math.floor(r() * Math.max(1, Math.floor(cols / 2) - dw - 4));
+    var dtop = ROWS - Math.max.apply(null, h.slice(dx, dx + dw));
+    stamp(g, dart, dx, dtop);
+    grid = { g: g, sx: sx, stop: stop, sw: sw };
+  }
+  var GL = '#%&@$!?<>/\\|01~^=+';
+  var tuned = false;
+  function render(p) {
+    if (!grid) build();
+    var out = [], g = grid.g;
+    for (var y = 0; y < ROWS; y++) {
+      var line = '';
+      for (var x = 0; x < cols; x++) {
+        var c = g[y][x];
+        if (p > 0 && Math.random() < p) c = Math.random() < 0.35 ? ' ' : GL[Math.floor(Math.random() * GL.length)];
+        line += c;
+      }
+      out.push(line);
+    }
+    if (tuned) {
+      var sy = Math.max(0, grid.stop - struct.length - 1), mid = grid.sx + Math.floor(grid.sw / 2) - 1;
+      out[sy] = out[sy].slice(0, mid) + '<*>' + out[sy].slice(mid + 3);
+    }
+    $('scene').textContent = out.join('\n');
+  }
+
+  /* ---------- sound (off by default, visible toggle) ---------- */
+  var ctx = null, soundOn = false, hum = null, humGain = null;
+  function ensureAudio() {
+    if (ctx) return; var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC(); hum = ctx.createOscillator(); humGain = ctx.createGain();
+    hum.type = 'sawtooth'; hum.frequency.value = 110; humGain.gain.value = 0;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
+    hum.connect(lp); lp.connect(humGain); humGain.connect(ctx.destination); hum.start();
+  }
+  function beep(f, d, v) {
+    if (!soundOn || !ctx) return;
+    var o = ctx.createOscillator(), gn = ctx.createGain(); o.type = 'square'; o.frequency.value = f;
+    gn.gain.setValueAtTime(v || 0.04, ctx.currentTime); gn.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (d || 0.06));
+    o.connect(gn); gn.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + (d || 0.06));
+  }
+  function setSound(on) {
+    soundOn = on; if (on) { ensureAudio(); if (ctx && ctx.resume) ctx.resume(); }
+    $('mute').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('mute').textContent = on ? 'Sound: on' : 'Sound: off';
+    updateHum(); if (on) beep(880, 0.08);
+  }
+  function updateHum() {
+    if (!ctx || !humGain) return;
+    var dist = Math.abs(+$('tuner').value - target);
+    humGain.gain.setTargetAtTime(soundOn && !tuned ? 0.025 : 0, ctx.currentTime, 0.05);
+    hum.frequency.setTargetAtTime(90 + (100 - dist) * 3, ctx.currentTime, 0.05);
+  }
+  $('mute').addEventListener('click', function () { setSound(!soundOn); });
+
+  /* ---------- tuner (the hidden interaction) ---------- */
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function noise() { if (tuned) return 0; var d = Math.abs(+$('tuner').value - target); return d <= 2 ? 0 : Math.min(0.34, 0.03 + d / 160); }
+  function meter(final) {
+    var d = Math.abs(+$('tuner').value - target), strength = Math.max(0, 100 - d * 2);
+    var n = Math.round(strength / 20); $('bars').textContent = '[' + '|||||'.slice(0, n) + '.....'.slice(n) + ']';
+    if (final) {
+      $('sig').textContent = tuned ? 'Signal locked. File recovered.' :
+        strength > 85 ? 'Signal ' + strength + '%. Very close!' : strength > 55 ? 'Signal ' + strength + '%. Warmer.' : 'Signal ' + strength + '%. Cold. Keep tuning.';
+    }
+  }
+  function onTune(final) {
+    if (tuned) return;
+    var d = Math.abs(+$('tuner').value - target);
+    meter(final); updateHum();
+    if (d <= 2) { lock(); return; }
+    if (reduce || final) render(noise());
+    if (soundOn && Math.random() < 0.3) beep(200 + (100 - d) * 6, 0.03, 0.02);
+  }
+  $('tuner').addEventListener('input', function () { onTune(false); });
+  $('tuner').addEventListener('change', function () { onTune(true); });
+
+  function getFrags() { try { return JSON.parse(localStorage.getItem('lostos.fragments') || '[]'); } catch (e) { return []; } }
+  function saveFrags(f) { try { localStorage.setItem('lostos.fragments', JSON.stringify(f)); } catch (e) { } }
+  var secretOpen = false;
+  function showFrags() {
+    var f = getFrags(), n = Math.min(3, f.length);
+    $('frag').textContent = 'FRAGMENTS ' + n + '/3 ' + '[' + '###'.slice(0, n) + '...'.slice(n) + ']';
+    if (f.length >= 3) { secretOpen = true; $('secret').hidden = false; document.body.classList.add('gold'); }
+  }
+  function lock() {
+    tuned = true; render(0); meter(true); updateHum();
+    $('foundT').textContent = 'FILE RECOVERED: fragment_' + hex.toLowerCase() + '.dat';
+    $('foundP').textContent = daemon.name.charAt(0).toUpperCase() + daemon.name.slice(1) + ' hands you ' + item + '. Thank you for visiting. To collect more fragments, get lost somewhere else: try another wrong URL, or press "Get lost again".';
+    $('found').hidden = false;
+    var f = getFrags(); if (f.indexOf(fragId) < 0) { f.push(fragId); saveFrags(f); }
+    showFrags();
+    beep(660, 0.1, 0.05); setTimeout(function () { beep(990, 0.18, 0.05); }, 110);
+    say('signal locked: fragment_' + hex.toLowerCase() + '.dat recovered', '');
+  }
+
+  /* ---------- did you mean ---------- */
+  function lev(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) { d[i] = [i]; } for (j = 1; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  var routes = [{ w: 'about', p: 'about/' }, { w: 'home', p: '' }, { w: 'index', p: '' }, { w: 'credits', p: 'about/' }];
+  (function () {
+    var seg = (rel.split('/').filter(Boolean).pop() || '').toLowerCase().replace(/\.html?$/, '');
+    var best = null, bd = 99;
+    routes.forEach(function (r) { var dd = lev(seg, r.w); if (dd < bd) { bd = dd; best = r; } });
+    var box = $('dym'); box.textContent = '';
+    if (seg && best && bd <= Math.max(1, Math.floor(best.w.length / 2))) {
+      box.appendChild(document.createTextNode('Did you mean '));
+      var a = document.createElement('a'); a.href = base + best.p; a.textContent = base + best.p; box.appendChild(a);
+      box.appendChild(document.createTextNode('? That\'s the closest real page.'));
+    } else {
+      box.appendChild(document.createTextNode('No real page looks like this one. The real pages are '));
+      var h = document.createElement('a'); h.href = base; h.textContent = 'Home'; box.appendChild(h);
+      box.appendChild(document.createTextNode(' and '));
+      var ab = document.createElement('a'); ab.href = base + 'about/'; ab.textContent = 'About'; box.appendChild(ab);
+      box.appendChild(document.createTextNode('.'));
+    }
+  })();
+
+  /* ---------- terminal ---------- */
+  var log = $('log');
+  function say(t, cls) { var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+  function randomPath() { var s = 'abcdefghijklmnopqrstuvwxyz', o = ''; for (var i = 0; i < 6 + Math.floor(Math.random() * 5); i++) o += s[Math.floor(Math.random() * s.length)]; return o; }
+  function getLostAgain() { location.href = base + 'lost/' + randomPath(); }
+  var cmds = {
+    help: function () { say('home     go to the homepage (also: exit, cd ~)\nback     go back one page\nls       list the real pages on this site\ngoto X   visit /X (it might also be lost)\nlost     teleport to a brand new lost sector\ntune     jump to the signal tuner\nsound    toggle sound on/off\nwhoami   who are you, really\nclear    clear the screen'); },
+    home: function () { say('returning home...'); goHome(); },
+    exit: function () { cmds.home(); },
+    back: function () { say('going back...'); goBack(); },
+    ls: function () { say('index.html   (home)\nabout/       (about + credits)\n' + (rel || '(blank)') + '   <- does not exist. you are here anyway.'); },
+    lost: function () { say('teleporting...'); getLostAgain(); },
+    tune: function () { $('tuner').focus(); say('tuner focused. use arrow keys.'); },
+    sound: function () { setSound(!soundOn); say('sound ' + (soundOn ? 'on' : 'off')); },
+    mute: function () { setSound(false); say('sound off'); },
+    whoami: function () { say('a lovely wanderer, visitor #' + (seed % 9973) + ', currently in sector 0x' + hex); },
+    clear: function () { log.textContent = ''; },
+    date: function () { say(new Date().toString() + '\n(time works normally here. pages do not.)'); },
+    reboot: function () { boot(true); }
+  };
+  function run(line) {
+    var t = line.trim(); if (!t) return;
+    say('lost@sector:~$ ' + t, 'u'); beep(520, 0.03);
+    var parts = t.split(/\s+/), c = parts[0].toLowerCase(), arg = parts.slice(1).join(' ');
+    if (c === 'cd' && (!arg || arg === '~' || arg === '/')) return cmds.home();
+    if (c === 'cd' || c === 'goto' || c === 'open') { if (!arg) return say('usage: goto <page>', 'e'); say('navigating to ' + base + arg.replace(/^\/+/, '') + ' ...'); location.href = base + arg.replace(/^\/+/, ''); return; }
+    if (c === 'echo') return say(arg);
+    if (c === 'sudo') {
+      if (arg === 'home' && secretOpen) { say('ROOT ACCESS GRANTED. rolling out the red carpet...'); document.body.classList.add('gold'); setTimeout(goHome, 900); return; }
+      return say('nice try. even root gets lost here.' + (secretOpen ? '' : ' (collect 3 fragments first)'), 'e');
+    }
+    if (cmds[c]) return cmds[c]();
+    var near = Object.keys(cmds).concat(['goto', 'sudo']).map(function (k) { return [k, lev(c, k)]; }).sort(function (a, b) { return a[1] - b[1]; })[0];
+    say('command not found: ' + c + '. even commands get lost here.' + (near && near[1] <= 2 ? ' did you mean "' + near[0] + '"?' : ' type "help".'), 'e');
+  }
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); run($('cmd').value); $('cmd').value = ''; });
+
+  /* ---------- footer actions ---------- */
+  $('again').addEventListener('click', getLostAgain);
+  $('share').addEventListener('click', function () {
+    var url = location.href, done = function () { $('toast').textContent = 'Link copied. Send someone to sector 0x' + hex + '.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { $('toast').textContent = url; });
+    else $('toast').textContent = url;
+  });
+
+  /* ---------- boot ---------- */
+  function boot(again) {
+    var lines = [
+      ['LOSTOS v4.04 (c) nobody, somewhere', ''],
+      ['mounting ' + (shown.length > 48 ? shown.slice(0, 48) + '…' : shown) + ' ... ', 'bad', 'NOT FOUND (404)'],
+      ['searching nearby sectors ... ', 'bad', 'none'],
+      ['generating lost sector from your address ... ', 'ok', 'OK'],
+      ['seed 0x' + seed.toString(16).toUpperCase() + ' · tuning target hidden', '']
+    ];
+    var el = $('boot'); el.textContent = '';
+    function line(i) {
+      if (i >= lines.length) return;
+      var L = lines[i], div = document.createElement('div');
+      div.appendChild(document.createTextNode(L[0]));
+      if (L[2]) { var s = document.createElement('span'); s.className = L[1]; s.textContent = L[2]; div.appendChild(s); }
+      el.appendChild(div);
+      if (reduce) line(i + 1); else setTimeout(function () { line(i + 1); }, again ? 90 : 160);
+    }
+    line(0);
+  }
+
+  /* ---------- start ---------- */
+  build(); render(noise()); meter(true); showFrags(); boot(false);
+  say('welcome, wanderer. this page is missing, but you are not. type "help".');
+  if (!reduce) { $('crt').classList.add('on'); setInterval(function () { if (!tuned && !document.hidden) render(noise()); }, 130); }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { build(); render(noise()); }, 150); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · LOSTOS</title>
+<style>
+  body{margin:0;min-height:100vh;background:#040805;color:#7dff9b;font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;line-height:1.6}
+  main{max-width:680px;margin:0 auto;padding:32px 16px}
+  h1,h2{color:#e6ffec} a{color:#e6ffec}
+  a:focus-visible{outline:3px solid #e6ffec;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<p><a id="home" href="/lost-sector-404/">&larr; Home</a></p>
+<h1>About LOSTOS</h1>
+<p>An entry for the haX.baby 404 Hackathon, in the <strong>Old Computer</strong> world. The idea: a 404 shouldn't be a wall. Every missing address on this site is hashed into a seed that generates a unique lost sector: name, colour palette, ASCII landscape, resident, weather, and a hidden file. Tune the signal dial to recover the file; collect three from different sectors to unlock a secret.</p>
+<h2>How it stays helpful</h2>
+<p>Plain-language explanation first, Home and Back buttons always visible (Back falls back to Home in a fresh tab), a "did you mean" suggestion for near-miss typos, and a terminal that understands <code>home</code>, <code>back</code> and <code>ls</code>.</p>
+<h2>Credits</h2>
+<p>No external libraries, fonts, images or audio files. Sound is synthesised in the browser with the Web Audio API and is off until you turn it on. No trackers or cookies; fragments are saved only in your own browser's localStorage.</p>
+</main>
+<script>(function(){var B='/lost-sector-404/';if(location.pathname.indexOf(B)!==0)document.getElementById('home').setAttribute('href','/');})();</script>
+</body>
+</html>
