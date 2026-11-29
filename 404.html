@@ -107,8 +107,8 @@
       <div class="ov" id="ovStart">
         <h2 id="secTitle">SECTOR 0x0000</h2>
         <p class="desc">Your broken link <span class="path" id="linkLabel"></span> is now the terrain. Its letters are holographic: jump up through them, land on top, and move fast, because they <span class="k">crumble</span>. Grab the <span class="k">data packets</span>, stomp the <span class="k">bugs</span>, and reach the <span class="k">HOME portal</span>.</p>
-        <div class="row"><button class="btn big" id="play" type="button">&#9654; PLAY <span class="blink">(Enter)</span></button></div>
-        <p class="small" id="ctrlHint">Arrows or A/D to move. Space, W or Up to jump, and press it again mid-air to double-jump. Esc pauses.</p>
+        <div class="row"><button class="btn big" id="play" type="button">&#9654; PLAY <span class="blink">(Enter)</span></button><button class="btn ghost big" id="playChase" type="button">&#9888; CHASE MODE</button></div>
+        <p class="small" id="ctrlHint">Arrows or A/D to move. Space, W or Up to jump, and press it again mid-air to double-jump. Hold Z to rewind time. Beat the 404 Monster to unlock HOME. In Chase mode, a deletion wave eats the level behind you.</p>
         <p class="small" id="rmNote" hidden>Reduced motion is on, so shake, flicker and glitch effects are off.</p>
       </div>
       <div class="ov" id="ovPause" hidden>
@@ -129,9 +129,9 @@
       </div>
     </div>
     <div class="pad" id="pad" aria-hidden="true">
-      <button type="button" data-k="left">&#9664;</button><button type="button" data-k="right">&#9654;</button><button type="button" class="j" data-k="jump">JUMP</button>
+      <button type="button" data-k="rew" aria-label="Rewind">&#10226;</button><button type="button" data-k="left">&#9664;</button><button type="button" data-k="right">&#9654;</button><button type="button" class="j" data-k="jump">JUMP</button>
     </div>
-    <p class="help"><kbd>&larr;</kbd><kbd>&rarr;</kbd> move · <kbd>Space</kbd> jump (twice = double-jump) · <kbd>Esc</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> sound</p>
+    <p class="help"><kbd>&larr;</kbd><kbd>&rarr;</kbd> move · <kbd>Space</kbd> jump (twice = double-jump) · <kbd>Z</kbd> rewind · <kbd>Esc</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> sound</p>
   </section>
 
   <form class="word" id="wordForm" autocomplete="off">
@@ -237,7 +237,7 @@ var F = {
   '4':['#.#','#.#','###','..#','..#'], '5':['###','#..','##.','..#','##.'], '6':['.##','#..','###','#.#','###'], '7':['###','..#','.#.','.#.','.#.'],
   '8':['###','#.#','###','#.#','###'], '9':['###','#.#','###','..#','##.'], '-':['...','...','###','...','...'], '_':['...','...','...','...','###'],
   '.':['...','...','...','...','.#.'], '/':['..#','..#','.#.','#..','#..'], '?':['##.','..#','.#.','...','.#.'], ' ':['...','...','...','...','...'],
-  ':':['...','.#.','...','.#.','...'], '!':['.#.','.#.','.#.','...','.#.'], '>':['#..','.#.','..#','.#.','#..']
+  ':':['...','.#.','...','.#.','...'], '!':['.#.','.#.','.#.','...','.#.'], '>':['#..','.#.','..#','.#.','#..'], '<':['..#','.#.','#..','.#.','..#']
 };
 function glyph(ch) { return F[ch] || F['?']; }
 
@@ -262,7 +262,7 @@ function text(str, x, y, s, col, alpha) {
 /* ================= level from the URL ================= */
 var levelText = (rel || '404').toLowerCase().replace(/\s+/g, '-').split('').map(function (c) { return F[c] ? c : '?'; }).join('').slice(0, 18);
 if (!levelText) levelText = '404';
-var map, packets, bugs, portal, spawn, secret, totalPk, bgTowers, stars, rain, signs;
+var arenaX = 0, boss = null, map, packets, bugs, portal, spawn, secret, totalPk, bgTowers, stars, rain, signs;
 function colOf(ground) { var c = []; for (var y = 0; y < ROWS; y++) c.push(ground && y >= G ? 1 : 0); return c; }
 function build() {
   var r = rng(seed ^ 0x9e3779b9);
@@ -290,14 +290,18 @@ function build() {
     if (levelText[i] !== ' ') packets.push({ x: (x0 + 1.5) * T, y: (colTop - 2) * T, got: false, ph: r() * 6 });
     tops.push({ x: (x0 + 1.5) * T, y: (colTop - 6) * T });
   }
-  add(6);
-  portal = { x: (map.length + 2) * T, y: G * T };
-  signs.push({ x: (map.length - 3) * T, y: (G - 9) * T, t: 'home>' });
-  add(12);
+  add(5);
+  arenaX = map.length * T;
+  signs.push({ x: (map.length - 4) * T, y: (G - 9) * T, t: 'boss>' });
+  add(26);
+  portal = { x: (map.length - 3) * T, y: G * T };
+  add(3);
   for (y = 0; y < ROWS; y++) map[map.length - 1][y] = 1;
   var st = tops[Math.floor(r() * tops.length)] || { x: 20 * T, y: 6 * T };
   secret = { x: st.x, y: Math.max(2 * T, st.y), got: false };
   totalPk = packets.length;
+  boss = { x: arenaX + 14 * T, y: G * T - 20, w: 22, h: 20, vx: -0.6, vy: 0, hp: 3, inv: 0, hop: 120, ground: true, dead: false, gone: 0,
+    min: arenaX + 2 * T, max: portal.x - 3 * T, ph: 0 };
   bgTowers = []; var tx = -40;
   while (tx < map.length * T * 0.4 + W) { var tw = 14 + Math.floor(r() * 22), th = 30 + Math.floor(r() * 80);
     bgTowers.push({ x: tx, w: tw, h: th, s: Math.floor(r() * 1e6) }); tx += tw + 4 + Math.floor(r() * 18); }
@@ -308,15 +312,15 @@ build();
 
 /* ================= game state ================= */
 var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var ghost = null, rec = [], P, cam, shake, glitch, parts, crumbs, regrow, frames, running, started, paused, won, got, input, jumpBuf, trail, flash, deaths;
+var chase = false, wave = { x: -80 }, hist = [], rewinding = false, ghost = null, rec = [], P, cam, shake, glitch, parts, crumbs, regrow, frames, running, started, paused, won, got, input, jumpBuf, trail, flash, deaths;
 function reset() {
   build();
   P = { x: spawn.x, y: spawn.y, w: 6, h: 9, vx: 0, vy: 0, ground: false, coyote: 0, jumps: 1, face: 1, sq: 1, cp: { x: spawn.x, y: spawn.y }, gold: false, inv: 0 };
-  rec = []; ghost = loadGhost();
+  rec = []; ghost = loadGhost(); hist = []; rewinding = false; wave.x = -80;
   cam = 0; shake = 0; glitch = 0; parts = []; crumbs = {}; regrow = []; frames = 0; started = false; won = false; got = 0; jumpBuf = 0; trail = []; flash = 0; deaths = 0;
   hud();
 }
-input = { left: false, right: false, jump: false };
+input = { left: false, right: false, jump: false, rew: false };
 reset();
 
 /* ================= audio (off by default) ================= */
@@ -346,6 +350,9 @@ var sfx = {
   die: function () { tone(440, 0.4, 'sawtooth', 0.05, 0, 55); noise(0.25, 0.06); },
   crumble: function () { noise(0.08, 0.03); },
   win: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { setTimeout(function () { tone(f, 0.18, 'square', 0.045); }, i * 90); }); },
+  boss: function () { tone(110, 0.3, 'sawtooth', 0.07, 0, 40); noise(0.2, 0.12); },
+  bossDie: function () { noise(0.5, 0.15); [196, 262, 330, 392, 523, 659].forEach(function (f, i) { setTimeout(function () { tone(f, 0.16, 'square', 0.05); }, i * 70); }); },
+  rew: function () { tone(220 + Math.random() * 60, 0.06, 'sawtooth', 0.02, 0, 110); },
   secret: function () { [784, 988, 1175, 1568].forEach(function (f, i) { setTimeout(function () { tone(f, 0.12, 'triangle', 0.06); }, i * 70); }); }
 };
 function music() {
@@ -391,8 +398,8 @@ function moveY(o, dy) {
 }
 function fmt(fr) { var s = fr / 60, m = Math.floor(s / 60); s = s - m * 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
 function hud() { $('hudP').textContent = 'PACKETS ' + got + '/' + totalPk; $('hudT').textContent = fmt(frames); }
-function bestKey() { return 'deadlink.best.' + hex; }
-function loadGhost() { try { var g = JSON.parse(localStorage.getItem('deadlink.ghost.' + hex) || 'null'); return g && g.length ? g : null; } catch (e) { return null; } }
+function bestKey() { return 'deadlink.best.' + hex + (chase ? '.chase' : ''); }
+function loadGhost() { try { var g = JSON.parse(localStorage.getItem('deadlink.ghost.' + hex + (chase ? '.chase' : '')) || 'null'); return g && g.length ? g : null; } catch (e) { return null; } }
 function getBest() { try { return +localStorage.getItem(bestKey()) || 0; } catch (e) { return 0; } }
 (function () { var b = getBest(); $('best').textContent = b ? 'Your best on this level: ' + fmt(b) : 'No record on this level yet.'; })();
 
@@ -403,13 +410,23 @@ function die() {
   burst(P.x + 3, P.y + 4, 30, pal.hi, 2.2);
   say('Glitched! Respawning at the last checkpoint.');
 }
-function respawn() { P.x = P.cp.x; P.y = P.cp.y; P.vx = 0; P.vy = 0; P.inv = 90; }
+function respawn() { P.x = P.cp.x; P.y = P.cp.y; P.vx = 0; P.vy = 0; P.inv = 90; if (chase) wave.x = Math.min(wave.x, P.cp.x - 110); }
 function update() {
   // particles always
   for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += q.g; q.vx *= 0.98; if (--q.l <= 0) parts.splice(i, 1); }
   for (i = 0; i < rain.length; i++) { rain[i].y += rain[i].v; if (rain[i].y > H) { rain[i].y = -6; rain[i].c = Math.random() < 0.5 ? '0' : '1'; } }
   if (shake > 0) shake *= 0.85; if (shake < 0.2) shake = 0; if (flash > 0) flash--;
   if (!running || paused) return;
+  if (input.rew && hist.length && !won) {
+    rewinding = true; glitch = 0;
+    for (var rk = 0; rk < 2 && hist.length; rk++) { var hs = hist.pop(); P.x = hs.x; P.y = hs.y; P.vx = hs.vx; P.vy = hs.vy; P.face = hs.f; P.jumps = hs.j; cam = hs.c; wave.x = hs.w; }
+    P.inv = Math.max(P.inv, 30);
+    if (started) frames++;
+    if (t % 5 === 0) sfx.rew();
+    if (frames % 6 === 0) hud();
+    return;
+  }
+  rewinding = false;
   if (glitch > 0) { glitch--; if (glitch === 12) respawn(); return; }
   if (P.inv > 0) P.inv--;
   if (won) return;
@@ -463,25 +480,56 @@ function update() {
       if (P.vy > 0.5 && P.y + P.h - b.y < 6) { b.dead = 1; P.vy = -3.8; P.jumps = 1; sfx.stomp(); shake = reduce ? 0 : 4; burst(b.x + 4, b.y + 3, 18, pal.bug, 1.8); say('Bug stomped.'); }
       else if (!P.inv) die();
     } }
+  // chase: the deletion wave
+  if (chase && started) {
+    wave.x = Math.min(wave.x + Math.min(1.35, 0.9 + frames * 0.00009), arenaX - 24);
+    if (P.x < wave.x + 2 && !P.inv) { die(); say('The deletion wave caught you.'); }
+  }
+  // boss
+  if (boss && !boss.dead) {
+    var awake = P.x > arenaX - 60;
+    if (boss.inv > 0) boss.inv--;
+    boss.ph += 0.15;
+    if (awake) {
+      if (--boss.hop <= 0 && boss.ground) { boss.vy = -4.4 - (3 - boss.hp) * 0.4; boss.hop = 90 + Math.floor(Math.random() * 70) - (3 - boss.hp) * 15; }
+      var spd = 1 + (3 - boss.hp) * 0.45;
+      boss.x += boss.vx * spd;
+      if (boss.x < boss.min) { boss.x = boss.min; boss.vx = Math.abs(boss.vx); }
+      if (boss.x + boss.w > boss.max) { boss.x = boss.max - boss.w; boss.vx = -Math.abs(boss.vx); }
+    }
+    boss.vy += 0.3; boss.y += boss.vy;
+    if (boss.y >= G * T - boss.h) { if (!boss.ground && boss.vy > 2.5) { shake = reduce ? 0 : 3.5; burst(boss.x + boss.w / 2, G * T, 10, pal.bug, 1, 0.5); } boss.y = G * T - boss.h; boss.vy = 0; boss.ground = true; } else boss.ground = false;
+    if (P.x < boss.x + boss.w && P.x + P.w > boss.x && P.y < boss.y + boss.h && P.y + P.h > boss.y) {
+      if (P.vy > 0.3 && P.y + P.h - boss.y < 10 && !boss.inv) {
+        boss.hp--; boss.inv = 55; P.vy = -5.2; P.jumps = 1; shake = reduce ? 0 : 7; flash = 5; sfx.boss();
+        burst(P.x + 3, boss.y, 26, pal.bug, 2.2, 1);
+        if (boss.hp <= 0) { boss.dead = true; boss.gone = 1; sfx.bossDie(); shake = reduce ? 0 : 10; flash = 10;
+          burst(boss.x + boss.w / 2, boss.y + boss.h / 2, 90, pal.bug, 3); burst(boss.x + boss.w / 2, boss.y + boss.h / 2, 50, pal.acc, 2.5);
+          say('The 404 Monster is defeated. The HOME portal is open.'); }
+        else say('Hit! The 404 Monster has ' + boss.hp + ' hits left.');
+      } else if (!P.inv && !boss.inv) die();
+    }
+  } else if (boss && boss.gone) boss.gone++;
   // packets
   for (i = 0; i < packets.length; i++) { var p = packets[i]; if (p.got) continue;
     if (Math.abs(P.x + 3 - p.x) < 7 && Math.abs(P.y + 4 - p.y) < 8) { p.got = true; got++; sfx.pk(); burst(p.x, p.y, 14, pal.acc, 1.4); flash = 4; say('Data packet ' + got + ' of ' + totalPk + '.'); } }
   if (!secret.got && Math.abs(P.x + 3 - secret.x) < 8 && Math.abs(P.y + 4 - secret.y) < 9) {
     secret.got = true; P.gold = true; sfx.secret(); burst(secret.x, secret.y, 40, '#ffd84d', 2.4); flash = 8; say('Secret found: the golden byte.'); }
   // portal
-  if (Math.abs(P.x + 3 - portal.x) < 9 && P.y + P.h > portal.y - 56 && P.y < portal.y) win();
+  if (boss.dead && Math.abs(P.x + 3 - portal.x) < 9 && P.y + P.h > portal.y - 56 && P.y < portal.y) win();
 
   trail.push({ x: P.x, y: P.y }); if (trail.length > 7) trail.shift();
   var target = P.x - W * 0.38 + P.vx * 20;
   cam += (target - cam) * (reduce ? 0.3 : 0.1);
   cam = Math.max(0, Math.min(map.length * T - W, cam));
+  if (started) { hist.push({ x: P.x, y: P.y, vx: P.vx, vy: P.vy, f: P.face, j: P.jumps, c: cam, w: wave.x }); if (hist.length > 300) hist.shift(); }
   if (frames % 6 === 0) hud();
 }
 function win() {
   won = true; sfx.win(); glitch = 0; shake = reduce ? 0 : 3; burst(portal.x, portal.y - 6, 60, pal.acc, 2.6); hud();
-  var best = getBest(), nb = !best || frames < best; if (nb) { try { localStorage.setItem(bestKey(), frames); localStorage.setItem('deadlink.ghost.' + hex, JSON.stringify(rec)); } catch (e) { } }
+  var best = getBest(), nb = !best || frames < best; if (nb) { try { localStorage.setItem(bestKey(), frames); localStorage.setItem('deadlink.ghost.' + hex + (chase ? '.chase' : ''), JSON.stringify(rec)); } catch (e) { } }
   $('wTime').textContent = fmt(frames); $('wPk').textContent = got + '/' + totalPk; $('wBest').textContent = fmt(nb ? frames : best);
-  var msg = (nb && best ? 'New record! ' : '') + (got === totalPk ? 'Every packet recovered. ' : '') + (nb && best ? 'Your new ghost is saved. Race it next time. ' : '') + (secret.got ? 'You even found the golden byte. ' : 'There is a golden byte hidden up high somewhere. ') + 'Your broken link "' + labelText + '" has been beaten.';
+  var msg = (nb && best ? 'New record! ' : '') + (got === totalPk ? 'Every packet recovered. ' : '') + 'You beat the 404 Monster. ' + (chase ? 'And outran the deletion wave. ' : '') + (nb && best ? 'Your new ghost is saved. Race it next time. ' : '') + (secret.got ? 'You even found the golden byte. ' : 'There is a golden byte hidden up high somewhere. ') + 'Your broken link "' + labelText + '" has been beaten.';
   $('wMsg').textContent = msg; $('winT').textContent = secret.got ? 'WELCOME HOME, LEGEND' : 'WELCOME HOME';
   setTimeout(function () { $('ovWin').hidden = false; var a = $('ovWin').querySelector('a'); if (a) a.focus(); }, 650);
   say('You reached home in ' + fmt(frames) + '.');
@@ -548,6 +596,21 @@ function draw() {
     var lg = Math.floor(b.ph) % 2; bx.fillRect(bxp + (lg ? 0 : 1), byp + 5, 1, 1); bx.fillRect(bxp + (lg ? 4 : 3), byp + 5, 1, 1); bx.fillRect(bxp + (lg ? 7 : 6), byp + 5, 1, 1);
     bx.fillStyle = pal.bg; var ex = b.vx > 0 ? 5 : 2; bx.fillRect(bxp + ex, byp + 2, 1, 1);
     bx.fillStyle = pal.bug; bx.fillRect(bxp + (b.vx > 0 ? 7 : 0), byp - 1, 1, 2); }
+  // boss
+  if (boss && (!boss.dead || boss.gone < 2)) {
+    var bxx = Math.round(boss.x), byy = Math.round(boss.y), hitf = boss.inv && t % 6 < 3;
+    var bc = hitf ? pal.hi : pal.bug;
+    bx.fillStyle = 'rgba(0,0,0,.35)'; bx.fillRect(bxx + 2, G * T - 1, boss.w - 4, 2);
+    bx.fillStyle = bc; bx.fillRect(bxx + 2, byy, boss.w - 4, boss.h - 3); bx.fillRect(bxx, byy + 3, boss.w, boss.h - 8);
+    bx.fillRect(bxx + 3, byy - 3, 3, 3); bx.fillRect(bxx + boss.w - 6, byy - 3, 3, 3);
+    var lg2 = Math.floor(boss.ph) % 2; bx.fillRect(bxx + 3 + lg2, byy + boss.h - 3, 4, 3); bx.fillRect(bxx + boss.w - 7 - lg2, byy + boss.h - 3, 4, 3);
+    bx.fillStyle = pal.bg; var look = P.x > boss.x ? 1 : 0;
+    bx.fillRect(bxx + 5, byy + 3, 4, 4); bx.fillRect(bxx + boss.w - 9, byy + 3, 4, 4);
+    bx.fillStyle = pal.hi; bx.fillRect(bxx + 6 + look * 2, byy + 4, 1, 2); bx.fillRect(bxx + boss.w - 8 + look * 2, byy + 4, 1, 2);
+    text('404', bxx + 5, byy + 9, 1, pal.bg, 1);
+    bx.fillStyle = pal.bg; bx.fillRect(bxx + 4, byy + 15, boss.w - 8, 1);
+    bx.fillStyle = pal.hi; for (var tt = 0; tt < 5; tt++) bx.fillRect(bxx + 5 + tt * 3, byy + 15, 1, 1);
+  }
   // portal
   var pxp = portal.x, pyp = portal.y;
   bx.fillStyle = pal.acc; bx.globalAlpha = 0.18 + 0.1 * Math.sin(t * 0.1); bx.fillRect(pxp - 7, pyp - 18, 14, 20); bx.globalAlpha = 1;
@@ -555,6 +618,20 @@ function draw() {
   for (i = 0; i < 14; i++) { var an = t * 0.05 + i / 14 * Math.PI * 2; bx.fillStyle = i % 2 ? pal.hi : pal.acc;
     bx.fillRect(Math.round(pxp + Math.cos(an) * 12), Math.round(pyp - 8 + Math.sin(an) * 14), 1, 1); }
   text('home', pxp - 8, pyp - 27, 1, pal.acc, 1);
+  if (boss && !boss.dead) { bx.fillStyle = pal.bug; for (i = 0; i < 4; i++) bx.fillRect(pxp - 6, pyp - 16 + i * 5, 13, 1);
+    for (i = 0; i < 3; i++) bx.fillRect(pxp - 5 + i * 5, pyp - 17, 1, 19); text('locked', pxp - 12, pyp + 4, 1, pal.bug, 0.9); }
+  // deletion wave
+  if (chase) {
+    var wx0 = Math.round(wave.x);
+    if (wx0 > cx - 20) {
+      bx.fillStyle = 'rgba(0,0,0,.82)'; bx.fillRect(cx - 20, -10, wx0 - cx + 20, H + 20);
+      for (i = 0; i < 46; i++) { var gy2 = Math.floor(Math.random() * H), gw = 2 + Math.floor(Math.random() * 16);
+        bx.fillStyle = Math.random() < 0.3 ? pal.hi : pal.bug; bx.globalAlpha = 0.25 + Math.random() * 0.6;
+        bx.fillRect(wx0 - gw + Math.floor(Math.random() * 6), gy2, gw, 1 + Math.floor(Math.random() * 4)); }
+      bx.globalAlpha = 1; bx.fillStyle = pal.bug; for (i = 0; i < H; i += 3) bx.fillRect(wx0 + Math.floor(Math.random() * 3), i, 1, 2);
+      text('deleting...', wx0 - 48, 30 + Math.round(Math.sin(t * 0.1) * 3), 1, pal.bug, 0.9);
+    }
+  }
   // particles
   for (i = 0; i < parts.length; i++) { var q2 = parts[i]; bx.globalAlpha = Math.min(1, q2.l / 20); bx.fillStyle = q2.c; bx.fillRect(Math.round(q2.x), Math.round(q2.y), q2.s, q2.s); }
   bx.globalAlpha = 1;
@@ -575,6 +652,16 @@ function draw() {
     bx.fillStyle = t % 30 < 15 ? pal.acc : col; bx.fillRect(ppx + Math.round(hw / 2), ppy - 2, 1, 2);
   }
   bx.restore();
+  if (boss && !boss.dead && running && P.x > arenaX - 80) {
+    text('404 monster', W / 2 - 22, 22, 1, pal.bug, 1);
+    for (i = 0; i < 3; i++) { bx.fillStyle = i < boss.hp ? pal.bug : pal.dim; bx.fillRect(W / 2 - 16 + i * 11, 30, 9, 4); }
+  }
+  if (running && started) {
+    text('z rewind', 6, H - 10, 1, pal.fg, 0.7);
+    bx.fillStyle = pal.dim; bx.fillRect(40, H - 10, 32, 5); bx.fillStyle = rewinding ? pal.acc : pal.fg; bx.fillRect(40, H - 10, Math.round(32 * hist.length / 300), 5);
+  }
+  if (chase && running && wave.x < cam - 4 && wave.x > -60) { var dd2 = Math.round((P.x - wave.x) / T); text('<< ' + dd2, 6, 22, 1, pal.bug, 0.5 + 0.5 * Math.abs(Math.sin(t * 0.15))); }
+  if (rewinding) { text('<< rewind', W - 46, H - 12, 1, pal.acc, t % 20 < 12 ? 1 : 0.4); }
   if (flash) { bx.fillStyle = pal.hi; bx.globalAlpha = flash * 0.03; bx.fillRect(0, 0, W, H); bx.globalAlpha = 1; }
 
   // ---- compose to screen with cheap bloom ----
@@ -586,6 +673,11 @@ function draw() {
   vx.imageSmoothingEnabled = true; vx.globalCompositeOperation = 'lighter';
   vx.globalAlpha = 0.32; vx.drawImage(bl1, 0, 0, VW, VH); vx.globalAlpha = 0.38; vx.drawImage(bl2, 0, 0, VW, VH);
   vx.globalCompositeOperation = 'source-over'; vx.globalAlpha = 1;
+  if (rewinding) {
+    vx.fillStyle = 'rgba(90,120,255,.10)'; vx.fillRect(0, 0, VW, VH);
+    if (!reduce) for (i = 0; i < 4; i++) { var ry = ((t * 9 + i * VH / 4) % VH), rh = VH * 0.03; vx.drawImage(view, 0, ry, VW, rh, (Math.random() - 0.5) * VW * 0.03, ry, VW, rh);
+      vx.fillStyle = 'rgba(255,255,255,.06)'; vx.fillRect(0, ry, VW, 2); }
+  }
   if (glitch > 0 && !reduce) {
     for (i = 0; i < 7; i++) { var gy = Math.random() * VH, gh = Math.random() * VH * 0.08 + 4, off = (Math.random() - 0.5) * VW * 0.08;
       vx.drawImage(view, 0, gy, VW, gh, off, gy, VW, gh); }
@@ -606,11 +698,11 @@ requestAnimationFrame(loop);
 
 /* ================= input ================= */
 function inGame() { var a = document.activeElement; return running && !paused && !won && (!a || a === document.body || a === view || a.id === 'play'); }
-var KL = ['ArrowLeft', 'a', 'A'], KR = ['ArrowRight', 'd', 'D'], KJ = [' ', 'ArrowUp', 'w', 'W', 'z', 'Z', 'k', 'K'];
+var KL = ['ArrowLeft', 'a', 'A'], KR = ['ArrowRight', 'd', 'D'], KJ = [' ', 'ArrowUp', 'w', 'W', 'k', 'K'], KZ = ['z', 'Z', 'Shift'];
 document.addEventListener('keydown', function (e) {
   var k = e.key;
   var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
-  if (!running && k === 'Enter' && !$('ovStart').hidden && !typing) { e.preventDefault(); start(); return; }
+  if (!running && k === 'Enter' && !$('ovStart').hidden && !typing) { e.preventDefault(); start(document.activeElement && document.activeElement.id === 'playChase' ? 'chase' : 'normal'); return; }
   if ((k === 'Escape' || k === 'p' || k === 'P') && running && !won) { e.preventDefault(); togglePause(); return; }
   if ((k === 'm' || k === 'M') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) { setSound(!soundOn); return; }
   if (!inGame()) return;
@@ -618,26 +710,28 @@ document.addEventListener('keydown', function (e) {
   if (KL.indexOf(k) >= 0) { input.left = true; e.preventDefault(); }
   if (KR.indexOf(k) >= 0) { input.right = true; e.preventDefault(); }
   if (KJ.indexOf(k) >= 0) { if (!e.repeat) jumpBuf = 8; input.jump = true; e.preventDefault(); }
+  if (KZ.indexOf(k) >= 0) { input.rew = true; e.preventDefault(); }
 });
 document.addEventListener('keyup', function (e) {
   var k = e.key;
-  if (KL.indexOf(k) >= 0) input.left = false; if (KR.indexOf(k) >= 0) input.right = false; if (KJ.indexOf(k) >= 0) input.jump = false;
+  if (KL.indexOf(k) >= 0) input.left = false; if (KR.indexOf(k) >= 0) input.right = false; if (KJ.indexOf(k) >= 0) input.jump = false; if (KZ.indexOf(k) >= 0) input.rew = false;
 });
-window.addEventListener('blur', function () { input.left = input.right = input.jump = false; if (running && !won && !paused) togglePause(); });
+window.addEventListener('blur', function () { input.left = input.right = input.jump = input.rew = false; if (running && !won && !paused) togglePause(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden && running && !won && !paused) togglePause(); });
 
 // touch pad
 var touch = ('ontouchstart' in window) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-if (touch) { $('play').innerHTML = '&#9654; PLAY'; $('pad').classList.add('on'); $('ctrlHint').textContent = 'Use the buttons under the screen. Tap JUMP again mid-air to double-jump.'; }
+if (touch) { $('play').innerHTML = '&#9654; PLAY'; $('ctrlHint').hidden = true; $('pad').classList.add('on'); $('ctrlHint').textContent = 'Use the buttons under the screen. Tap JUMP again mid-air to double-jump.'; }
 document.querySelectorAll('#pad button').forEach(function (btn) {
   var k = btn.getAttribute('data-k');
-  var down = function (e) { e.preventDefault(); btn.classList.add('down'); if (!running && !$('ovStart').hidden) { start(); } if (k === 'jump') { jumpBuf = 8; input.jump = true; } else input[k] = true; };
+  var down = function (e) { e.preventDefault(); btn.classList.add('down'); if (!running && !$('ovStart').hidden) { start('normal'); } if (k === 'jump') { jumpBuf = 8; input.jump = true; } else input[k] = true; };
   var up = function (e) { e.preventDefault(); btn.classList.remove('down'); input[k] = false; };
   btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
 });
 
 /* ================= flow ================= */
-function start() {
+function start(mode) {
+  chase = mode === 'chase'; ghost = loadGhost(); $('hudS').textContent = (chase ? 'CHASE · ' : '') + 'SECTOR 0x' + hex + ' · ' + sectorName;
   $('ovStart').hidden = true; running = true; paused = false;
   if (!reduce) { var sc = $('screen'); sc.classList.remove('poweron'); void sc.offsetWidth; sc.classList.add('poweron'); }
   view.setAttribute('tabindex', '-1'); view.focus({ preventScroll: true });
@@ -655,7 +749,8 @@ function share() {
   var done = function () { $('toast').textContent = 'Copied: ' + msg; };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done, function () { $('toast').textContent = msg; }); else $('toast').textContent = msg;
 }
-$('play').addEventListener('click', start);
+$('play').addEventListener('click', function () { start('normal'); });
+$('playChase').addEventListener('click', function () { start('chase'); });
 $('resume').addEventListener('click', togglePause);
 $('restart').addEventListener('click', function () { reset(); togglePause(); });
 $('again2').addEventListener('click', function () { $('ovWin').hidden = true; reset(); view.focus({ preventScroll: true }); });
@@ -681,7 +776,7 @@ $('card').addEventListener('click', function () {
   try { a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('toast').textContent = 'Postcard saved.'; }
   catch (err) { $('toast').textContent = 'Could not save the postcard in this browser.'; }
 });
-if (/[?&]debug\b/.test(location.search)) window.__dl = { dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got }; }, input: input, jump: function () { jumpBuf = 8; } };
+if (/[?&]debug\b/.test(location.search)) window.__dl = { dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
 })();
 </script>
 </body>

@@ -14,6 +14,9 @@
 - **Game feel:** fixed 60 Hz timestep, coyote time, jump buffering, variable jump height, double jump, squash and stretch, after-image trail, chromatic split at speed, particles, screen shake, glitch respawn, checkpoints.
 - **Rendering:** a 320×180 pixel buffer scaled crisp, with two-pass downsampled bloom, CRT scanlines and vignette, a power-on animation, parallax stars, a server-tower skyline with blinking windows, and binary rain.
 - **Sound:** off by default with a visible toggle. Everything is synthesised with Web Audio: SFX and a seeded bass and lead loop.
+- **Boss: the 404 Monster** guards the HOME portal in an arena at the end of every level. Stomp it 3 times (it hops, speeds up and flashes when hit) to unlock the portal. Home and Back stay in the top bar, so the boss never blocks leaving.
+- **Chase mode:** a glitching "deletion wave" eats the level behind you, speeding up over time and stopping at the boss arena. It has its own best time and ghost.
+- **Rewind:** hold Z (or the touch button) to rewind up to 5 seconds. It undoes falls and hits, rewinds the wave, and shows a VHS effect.
 - **Ghost race:** your best run on each level is recorded and replays as a gold "BEST" ghost you race next time.
 - **Build a level from any word:** type your name (or anything) and play it as a level instantly.
 - **Victory postcard:** a downloadable PNG of your run with your time, packets and broken link.
