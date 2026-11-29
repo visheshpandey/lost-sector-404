@@ -9,6 +9,8 @@
 
 ## What's in it
 
+- **Bow-and-arrow game picker:** every broken link opens on an archer standing on your URL's letters. Aim (mouse, drag, or arrow keys), shoot with gravity-arced arrows, and hit a target to choose **Run**, **Breakout**, **Typo** or the small moving **Chase** target. A bullseye gives you a gold character. Plain buttons underneath let anyone pick without aiming, and Enter or 1–4 work too.
+
 - **Procedural levels from the URL.** The missing path is hashed (FNV-1a) into a PRNG seed (mulberry32). It sets the palette, sector name, pits, floating platforms, bugs, packet placement, the hidden golden byte, the background city, and a per-URL chiptune.
 - **Your typo is the terrain.** Each character is drawn with a 3×5 pixel font at one tile per pixel. Letter tiles are holographic one-way platforms: you can jump up through them and land on top, and they crumble about half a second after you step on them, then regrow.
 - **Game feel:** fixed 60 Hz timestep, coyote time, jump buffering, variable jump height, double jump, squash and stretch, after-image trail, chromatic split at speed, particles, screen shake, glitch respawn, checkpoints.

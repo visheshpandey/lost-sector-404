@@ -69,6 +69,9 @@
   .help kbd{border:1px solid var(--dim);padding:0 5px;border-radius:4px;color:var(--hi)}
   .foot{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
   .small{font-size:12px;opacity:.8}
+  .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .pick[hidden]{display:none}
+  .pick span{font-weight:700;color:var(--hi)}
   .typo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
   .typo[hidden]{display:none}
   .typo label{font-weight:700;color:var(--hi)}
@@ -101,7 +104,7 @@
     <h1 id="h1">404: this page doesn't exist</h1>
     <p>Nothing lives at <span class="path" id="path">this address</span>. It may have moved, been deleted, or been typed a little wrong.</p>
     <p class="dym" id="dym">Home is always one click away, at the top.</p>
-    <p>So we turned your broken link into a level. <strong>Run across its letters to the HOME portal</strong>, or skip it and use the buttons above.</p>
+    <p>So we turned your broken link into games. <strong>Shoot a target with the bow to pick one</strong>, or skip it all and use the buttons above.</p>
   </section>
 
   <section class="stage" aria-label="Dead Link Run, a playable level built from your broken link">
@@ -109,7 +112,7 @@
       <canvas id="view" role="img" aria-label="A neon platformer level. The letters of the address you typed are giant blocks forming the terrain. A small glowing cursor character runs toward a HOME portal at the far right."></canvas>
       <div class="hud" aria-hidden="true"><span id="hudP">PACKETS 0/0</span><span class="mid" id="hudS"></span><span id="hudT">00:00.0</span></div>
 
-      <div class="ov" id="ovStart">
+      <div class="ov" id="ovStart" hidden>
         <h2 id="secTitle">SECTOR 0x0000</h2>
         <p class="desc">Your broken link <span class="path" id="linkLabel"></span> is now the terrain. Its letters are holographic: jump up through them, land on top, and move fast, because they <span class="k">crumble</span>. Grab the <span class="k">data packets</span>, stomp the <span class="k">bugs</span>, and reach the <span class="k">HOME portal</span>.</p>
         <div class="row"><button class="btn big" id="play" type="button">&#9654; PLAY <span class="blink">(Enter)</span></button><button class="btn ghost big" id="playChase" type="button">&#9888; CHASE MODE</button><button class="btn ghost big" id="arcade1" type="button">ARCADE</button></div>
@@ -118,7 +121,7 @@
       </div>
       <div class="ov" id="ovPause" hidden>
         <h2>PAUSED</h2>
-        <div class="row"><button class="btn big" id="resume" type="button">Resume</button><button class="btn ghost big" id="restart" type="button">Restart</button><a class="btn ghost big" data-home href="/lost-sector-404/">Go home</a></div>
+        <div class="row"><button class="btn big" id="resume" type="button">Resume</button><button class="btn ghost big" id="restart" type="button">Restart</button><button class="btn ghost big" id="pMenu" type="button">Pick another game</button><a class="btn ghost big" data-home href="/lost-sector-404/">Go home</a></div>
       </div>
       <div class="ov" id="ovArcade" hidden>
         <h2>LOSTOS ARCADE</h2>
@@ -135,8 +138,8 @@
         <p id="aeP"></p>
         <div class="row">
           <button class="btn big" id="aeRetry" type="button">Play again</button>
-          <button class="btn ghost big" id="aeMenu" type="button">Arcade menu</button>
-          <button class="btn ghost big" id="aeLevel" type="button">Back to the level</button>
+          <button class="btn ghost big" id="aeMenu" type="button">Pick another game</button>
+          <button class="btn ghost big" id="aeLevel" type="button" hidden>Back to the level</button>
           <a class="btn ghost big" data-home href="/lost-sector-404/">Go home</a>
         </div>
       </div>
@@ -150,9 +153,16 @@
           <button class="btn ghost big" id="lost2" type="button">Get lost again</button>
           <button class="btn ghost big" id="share2" type="button">Copy challenge</button>
           <button class="btn ghost big" id="card" type="button">Save postcard</button>
-          <button class="btn ghost big" id="arcade2" type="button">ARCADE</button>
+          <button class="btn ghost big" id="arcade2" type="button">Pick another game</button>
         </div>
       </div>
+    </div>
+    <div class="pick" id="pickRow">
+      <span>Or choose:</span>
+      <button class="btn" type="button" data-pick="run">&#9654; Dead Link Run</button>
+      <button class="btn ghost" type="button" data-pick="chase">&#9888; Chase mode</button>
+      <button class="btn ghost" type="button" data-pick="breakout">Link Breakout</button>
+      <button class="btn ghost" type="button" data-pick="typo">Typo Fixer</button>
     </div>
     <div class="typo" id="typoBox" hidden>
       <label for="typoIn">Type the real page name:</label>
@@ -269,7 +279,7 @@ var F = {
   '4':['#.#','#.#','###','..#','..#'], '5':['###','#..','##.','..#','##.'], '6':['.##','#..','###','#.#','###'], '7':['###','..#','.#.','.#.','.#.'],
   '8':['###','#.#','###','#.#','###'], '9':['###','#.#','###','..#','##.'], '-':['...','...','###','...','...'], '_':['...','...','...','...','###'],
   '.':['...','...','...','...','.#.'], '/':['..#','..#','.#.','#..','#..'], '?':['##.','..#','.#.','...','.#.'], ' ':['...','...','...','...','...'],
-  ':':['...','.#.','...','.#.','...'], '!':['.#.','.#.','.#.','...','.#.'], '>':['#..','.#.','..#','.#.','#..'], '<':['..#','.#.','#..','.#.','..#']
+  ':':['...','.#.','...','.#.','...'], '!':['.#.','.#.','.#.','...','.#.'], '>':['#..','.#.','..#','.#.','#..'], '<':['..#','.#.','#..','.#.','..#'], '+':['...','.#.','###','.#.','...']
 };
 function glyph(ch) { return F[ch] || F['?']; }
 
@@ -747,18 +757,20 @@ function setArcBest(k, v) { try { localStorage.setItem('deadlink.arc.' + k + '.'
 var HELP_RUN = null;
 function setHelp(html) { if (HELP_RUN === null) HELP_RUN = $('help').innerHTML; $('help').innerHTML = html === null ? HELP_RUN : html; }
 function hideOv() { ['ovStart', 'ovPause', 'ovWin', 'ovArcade', 'ovArcEnd'].forEach(function (id) { $(id).hidden = true; }); }
-function openArcade() {
+function openArcade() { openBow(); }
+function openArcadeOld() {
   mode = 'run'; arc = null; running = false; paused = false; glitch = 0; rewinding = false;
   input.left = input.right = input.jump = input.rew = false;
   hideOv(); $('ovArcade').hidden = false; $('typoBox').hidden = true; $('pad').style.display = '';
   $('arcLabel').textContent = labelText; $('gBreak').focus();
 }
-function backToLevel() {
+function backToLevel() { openBow(); }
+function backToLevelOld() {
   mode = 'run'; arc = null; hideOv(); $('typoBox').hidden = true; $('pad').style.display = ''; setHelp(null);
   reset(); $('ovStart').hidden = false; $('hudS').textContent = 'SECTOR 0x' + hex + ' · ' + sectorName; $('play').focus();
 }
 function startArcade(k) {
-  hideOv(); mode = k; parts = []; shake = 0; jumpBuf = 0; ptrX = null;
+  hideOv(); $('pickRow').hidden = true; mode = k; parts = []; shake = 0; jumpBuf = 0; ptrX = null;
   if (k === 'breakout') {
     var txt = levelText.replace(/[^a-z0-9?_.\/-]/g, '').slice(0, 16) || '404';
     var bw = Math.max(4, Math.min(8, Math.floor((W - 16) / (txt.length * 4)))), bh = bw - 1, lw = bw * 4;
@@ -793,6 +805,7 @@ function endArcade(winR, title, msg) {
 function arcHud(a, b) { $('hudP').textContent = a; $('hudT').textContent = b; }
 function arcadeUpdate() {
   var a = arc; if (!a || a.over) return; a.frames++;
+  if (a.k === 'bow') { bowUpdate(a); return; }
   var i, b, PY = 166;
   if (a.k === 'breakout') {
     var tw = a.wide > 0 ? 56 : 36; if (a.wide > 0) a.wide--; a.pad.w += (tw - a.pad.w) * 0.2;
@@ -858,6 +871,7 @@ function arcadeDraw() {
   bx.globalAlpha = 1;
   for (i = 0; i < rain.length; i++) { var rr = rain[i]; text(rr.c, Math.round(rr.x), Math.round(rr.y), 1, pal.fg, 0.14); }
   bx.save(); bx.translate(Math.round(sx), Math.round(sy));
+  if (a && a.k === 'bow') { bowDraw(a); } else
   if (a && a.k === 'breakout') {
     for (i = 0; i < a.bricks.length; i++) { var k = a.bricks[i]; if (!k.alive) continue;
       bx.fillStyle = k.col; bx.globalAlpha = 0.85 + 0.15 * Math.sin(t * 0.06 + k.x * 0.1); bx.fillRect(k.x, k.y, k.w, k.h);
@@ -884,6 +898,122 @@ function arcadeDraw() {
   bx.globalAlpha = 1; bx.restore();
   if (flash) { bx.fillStyle = pal.hi; bx.globalAlpha = flash * 0.03; bx.fillRect(0, 0, W, H); bx.globalAlpha = 1; }
 }
+/* ================= bow & arrow game picker ================= */
+var BOW = { x: 46, y: 141 }, GRAV = 0.1, POWER = 6.2;
+function openBow() {
+  mode = 'bow'; running = false; paused = false; glitch = 0; rewinding = false; parts = []; jumpBuf = 0; ptrX = null;
+  input.left = input.right = input.jump = input.rew = false; input.up = input.down = false;
+  hideOv(); $('typoBox').hidden = true; $('pad').style.display = ''; $('pickRow').hidden = false;
+  setHelp(touch ? 'Drag on the screen to aim and let go to shoot, or use &#9664; &#9654; to aim and JUMP to shoot. Or tap a game button above.' : 'Aim with the mouse · click to shoot · <kbd>&uarr;</kbd><kbd>&darr;</kbd> aim, <kbd>Space</kbd> shoot · <kbd>1</kbd>–<kbd>4</kbd> pick directly · <kbd>Enter</kbd> plays Dead Link Run');
+  arc = { k: 'bow', ang: -0.62, cool: 0, frames: 0, arrows: [], stuck: [], picked: null, pickT: 0, msg: '', msgT: 0, shots: 0,
+    targets: [
+      { id: 'run', label: 'run', x: 232, y: 60, r: 13, ph: 0 },
+      { id: 'breakout', label: 'breakout', x: 286, y: 102, r: 12, ph: 2 },
+      { id: 'typo', label: 'typo', x: 214, y: 126, r: 12, ph: 4 },
+      { id: 'chase', label: 'chase', x: 250, y: 36, r: 7, ph: 1, move: true }
+    ] };
+  $('hudS').textContent = ''; arcHud('', '');
+  say('Pick a game. Shoot a target with the bow, or use the buttons under the screen.');
+}
+function launch(id) {
+  $('pickRow').hidden = true;
+  if (id === 'breakout' || id === 'typo') { startArcade(id); return; }
+  mode = 'run'; arc = null; setHelp(null); hideOv(); reset(); start(id === 'chase' ? 'chase' : 'normal');
+}
+function tpos(tg) {
+  var bob = reduce ? 0 : Math.sin(t * 0.03 + tg.ph) * 5;
+  return { x: tg.move && !reduce ? tg.x + Math.sin(t * 0.02) * 18 : tg.x, y: tg.y + bob };
+}
+function shoot(a) {
+  if (a.cool > 0 || a.picked) return;
+  a.arrows.push({ x: BOW.x, y: BOW.y, vx: Math.cos(a.ang) * POWER, vy: Math.sin(a.ang) * POWER });
+  a.cool = 16; a.shots++; tone(300, 0.08, 'triangle', 0.06, 0, 900); noise(0.05, 0.03);
+}
+function bowUpdate(a) {
+  var i, j;
+  if (input.up || input.left) a.ang -= 0.025; if (input.down || input.right) a.ang += 0.025;
+  a.ang = Math.max(-1.45, Math.min(0.35, a.ang));
+  if (a.cool > 0) a.cool--; if (a.msgT > 0) a.msgT--;
+  if (jumpBuf > 0) { jumpBuf = 0; shoot(a); }
+  for (i = a.arrows.length - 1; i >= 0; i--) { var ar = a.arrows[i];
+    ar.x += ar.vx; ar.y += ar.vy; ar.vy += GRAV;
+    var tipx = ar.x + Math.cos(Math.atan2(ar.vy, ar.vx)) * 6, tipy = ar.y + Math.sin(Math.atan2(ar.vy, ar.vx)) * 6;
+    if (!a.picked) for (j = 0; j < a.targets.length; j++) { var tg = a.targets[j], p = tpos(tg), d = Math.hypot(tipx - p.x, tipy - p.y);
+      if (d < tg.r) {
+        a.picked = tg; a.pickT = 42; a.arrows.splice(i, 1); shake = reduce ? 0 : 6; flash = 6;
+        burst(p.x, p.y, 50, pal.acc, 2.4); burst(p.x, p.y, 30, pal.hi, 1.6);
+        noise(0.12, 0.12); tone(140, 0.2, 'square', 0.06, 0, 60);
+        if (d < tg.r * 0.25) { a.msg = 'bullseye!'; a.msgT = 60; sfx.secret(); P.gold = true; say('Bullseye! ' + tg.label + ' selected.'); }
+        else say(tg.label + ' selected.');
+        break; } }
+    if (!a.arrows[i] || a.arrows[i] !== ar) continue;
+    if (ar.y >= 151) { a.stuck.push({ x: ar.x, y: 151, a: Math.atan2(ar.vy, ar.vx) }); if (a.stuck.length > 14) a.stuck.shift(); a.arrows.splice(i, 1);
+      burst(ar.x, 151, 5, pal.fg, 0.6); tone(90, 0.06, 'square', 0.04); continue; }
+    if (ar.x > W - 3) { a.stuck.push({ x: W - 3, y: ar.y, a: Math.atan2(ar.vy, ar.vx) }); if (a.stuck.length > 14) a.stuck.shift(); a.arrows.splice(i, 1); tone(120, 0.05, 'square', 0.04); continue; }
+    if (ar.y < -600 || ar.x < -10) a.arrows.splice(i, 1);
+  }
+  if (a.picked && --a.pickT <= 0) { var id = a.picked.id; launch(id); }
+}
+function bowDraw(a) {
+  var i, k;
+  // skyline + ground
+  for (i = 0; i < bgTowers.length; i++) { var tw = bgTowers[i]; if (tw.x > W) break; bx.fillStyle = pal.deep; bx.fillRect(tw.x, H - 26 - tw.h, tw.w, tw.h + 26); bx.fillStyle = pal.dim; bx.fillRect(tw.x, H - 26 - tw.h, tw.w, 1); }
+  for (var gx = 0; gx < W; gx += T) for (var gy = 152; gy < H; gy += T) { bx.fillStyle = pal.deep; bx.fillRect(gx, gy, T, T); bx.fillStyle = pal.dim; bx.fillRect(gx + T - 1, gy, 1, T); bx.fillRect(gx, gy + T - 1, T, 1); }
+  bx.fillStyle = pal.fg; bx.fillRect(0, 152, W, 1);
+  text(levelText.slice(0, 14), 74, 160, 2, pal.dim, 0.9);
+  text('shoot a target to play', 74, 16, 1, pal.hi, 1);
+  text(touch ? 'drag to aim + let go to shoot' : 'aim + click  /  arrows + space', 74, 26, 1, pal.fg, 0.75);
+  // targets
+  for (i = 0; i < a.targets.length; i++) { var tg = a.targets[i], p = tpos(tg), sel = a.picked === tg, rr = tg.r * (sel ? 1 + (42 - a.pickT) / 30 : 1);
+    if (a.picked && !sel) bx.globalAlpha = 0.35;
+    var rings = ['#e8304f', '#f4f1ea', '#e8304f', '#f4f1ea', '#ffc933'];
+    bx.fillStyle = 'rgba(0,0,0,.45)'; bx.beginPath(); bx.arc(p.x + 1.5, p.y + 1.5, rr, 0, Math.PI * 2); bx.fill();
+    var keepA = bx.globalAlpha; bx.globalAlpha = keepA * 0.88;
+    for (k = 0; k < rings.length; k++) { bx.fillStyle = rings[k]; bx.beginPath(); bx.arc(p.x, p.y, Math.max(1, rr * (1 - k / rings.length)), 0, Math.PI * 2); bx.fill(); }
+    bx.globalAlpha = keepA;
+    bx.fillStyle = pal.dim; bx.fillRect(Math.round(p.x) - 1, Math.round(p.y + rr), 2, Math.max(0, 152 - (p.y + rr)) * (tg.move ? 0 : 1));
+    var lw = tg.label.length * 4;
+    text(tg.label, Math.round(p.x - lw / 2), Math.round(p.y - rr - 9), 1, sel ? pal.acc : pal.hi, 1);
+    bx.globalAlpha = 1; }
+  // trajectory preview
+  if (!a.picked) { var px = BOW.x, py = BOW.y, vx2 = Math.cos(a.ang) * POWER, vy2 = Math.sin(a.ang) * POWER;
+    for (k = 0; k < 60; k++) { px += vx2; py += vy2; vy2 += GRAV; if (py > 151 || px > W) break;
+      if (k % 3 === 0) { bx.globalAlpha = 0.6 * (1 - k / 60); bx.fillStyle = pal.acc; bx.fillRect(Math.round(px), Math.round(py), 1, 1); } }
+    bx.globalAlpha = 1; }
+  // stuck + flying arrows
+  function drawArrow(x, y, an, col) {
+    var cx2 = Math.cos(an), sy2 = Math.sin(an);
+    bx.strokeStyle = col; bx.lineWidth = 1; bx.beginPath(); bx.moveTo(x - cx2 * 7, y - sy2 * 7); bx.lineTo(x + cx2 * 5, y + sy2 * 5); bx.stroke();
+    bx.fillStyle = pal.hi; bx.fillRect(Math.round(x + cx2 * 5) - 1, Math.round(y + sy2 * 5) - 1, 2, 2);
+    bx.fillStyle = pal.bug; bx.fillRect(Math.round(x - cx2 * 7) - 1, Math.round(y - sy2 * 7) - 1, 2, 2);
+  }
+  for (i = 0; i < a.stuck.length; i++) drawArrow(a.stuck[i].x, a.stuck[i].y, a.stuck[i].a, pal.dim);
+  for (i = 0; i < a.arrows.length; i++) drawArrow(a.arrows[i].x, a.arrows[i].y, Math.atan2(a.arrows[i].vy, a.arrows[i].vx), pal.hi);
+  for (i = 0; i < a.arrows.length; i++) if (a.arrows[i].y < 0) { bx.fillStyle = pal.acc; bx.fillRect(Math.round(a.arrows[i].x) - 1, 1, 3, 2); }
+  // archer
+  var ax = BOW.x - 9, ay = 141, col = P.gold ? '#ffd84d' : pal.hi;
+  bx.fillStyle = col; bx.fillRect(ax, ay, 6, 11);
+  bx.fillStyle = pal.bg; if ((t % 180) > 6) { bx.fillRect(ax + 3, ay + 2, 1, 2); bx.fillRect(ax + 5, ay + 2, 1, 2); }
+  bx.fillStyle = t % 30 < 15 ? pal.acc : col; bx.fillRect(ax + 3, ay - 2, 1, 2);
+  // bow + string + nocked arrow
+  var pull = a.cool > 8 ? 0 : 3, ca = Math.cos(a.ang), sa = Math.sin(a.ang);
+  bx.strokeStyle = pal.acc; bx.lineWidth = 1.5; bx.beginPath(); bx.arc(BOW.x, BOW.y, 9, a.ang - 1.15, a.ang + 1.15); bx.stroke();
+  var e1x = BOW.x + Math.cos(a.ang - 1.15) * 9, e1y = BOW.y + Math.sin(a.ang - 1.15) * 9, e2x = BOW.x + Math.cos(a.ang + 1.15) * 9, e2y = BOW.y + Math.sin(a.ang + 1.15) * 9;
+  var nx = BOW.x + ca * (4 - pull), ny = BOW.y + sa * (4 - pull);
+  bx.strokeStyle = pal.hi; bx.lineWidth = 1; bx.beginPath(); bx.moveTo(e1x, e1y); bx.lineTo(nx, ny); bx.lineTo(e2x, e2y); bx.stroke();
+  bx.strokeStyle = pal.fg; bx.beginPath(); bx.moveTo(ax + 6, ay + 5); bx.lineTo(BOW.x, BOW.y); bx.stroke();
+  if (a.cool < 8 && !a.picked) drawArrow(BOW.x + ca * 6, BOW.y + sa * 6, a.ang, pal.hi);
+  // messages
+  if (a.msgT > 0) text(a.msg, W / 2 - a.msg.length * 4, 70, 2, '#ffd84d', 1);
+  if (a.picked) text('loading ' + a.picked.label + '...', W / 2 - (a.picked.label.length + 11) * 2, 140, 1, pal.acc, t % 12 < 8 ? 1 : 0.4);
+}
+function bowAimAt(e) { var r = view.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  arc.ang = Math.max(-1.45, Math.min(0.35, Math.atan2(y - BOW.y, x - BOW.x))); }
+view.addEventListener('pointermove', function (e) { if (mode === 'bow' && arc) bowAimAt(e); });
+view.addEventListener('pointerdown', function (e) { if (mode === 'bow' && arc) { bowAimAt(e); view.focus({ preventScroll: true }); } });
+view.addEventListener('pointerup', function (e) { if (mode === 'bow' && arc) { bowAimAt(e); shoot(arc); } });
+document.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { launch(b.getAttribute('data-pick')); }); });
+$('pMenu').addEventListener('click', openBow);
 view.addEventListener('pointermove', function (e) { if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; } });
 view.addEventListener('pointerdown', function (e) { if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; jumpBuf = 8; } });
 $('typoIn').addEventListener('input', typoCheck);
@@ -900,6 +1030,18 @@ function inGame() { var a = document.activeElement; return running && !paused &&
 var KL = ['ArrowLeft', 'a', 'A'], KR = ['ArrowRight', 'd', 'D'], KJ = [' ', 'ArrowUp', 'w', 'W', 'k', 'K'], KZ = ['z', 'Z', 'Shift'];
 document.addEventListener('keydown', function (e) {
   var k = e.key;
+  if (mode === 'bow') {
+    var typingB = document.activeElement && document.activeElement.tagName === 'INPUT';
+    if (typingB) return;
+    var onBtn = document.activeElement && (document.activeElement.tagName === 'BUTTON' || document.activeElement.tagName === 'A');
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') { input.up = true; e.preventDefault(); }
+    if (k === 'ArrowDown' || k === 's' || k === 'S') { input.down = true; e.preventDefault(); }
+    if (k === ' ' && !onBtn) { jumpBuf = 8; e.preventDefault(); }
+    if (k === 'Enter' && !onBtn) { e.preventDefault(); launch('run'); }
+    if (k === '1') launch('run'); if (k === '2') launch('breakout'); if (k === '3') launch('typo'); if (k === '4') launch('chase');
+    if (k === 'm' || k === 'M') setSound(!soundOn);
+    return;
+  }
   if (mode !== 'run') {
     if (k === 'Escape') { e.preventDefault(); openArcade(); return; }
     if (mode === 'breakout' && arc && !arc.over) {
@@ -923,6 +1065,7 @@ document.addEventListener('keydown', function (e) {
 document.addEventListener('keyup', function (e) {
   var k = e.key;
   if (KL.indexOf(k) >= 0) input.left = false; if (KR.indexOf(k) >= 0) input.right = false; if (KJ.indexOf(k) >= 0) input.jump = false; if (KZ.indexOf(k) >= 0) input.rew = false;
+  if (k === 'ArrowUp' || k === 'w' || k === 'W') input.up = false; if (k === 'ArrowDown' || k === 's' || k === 'S') input.down = false;
 });
 window.addEventListener('blur', function () { input.left = input.right = input.jump = input.rew = false; if (running && !won && !paused) togglePause(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden && running && !won && !paused) togglePause(); });
@@ -965,6 +1108,7 @@ $('again2').addEventListener('click', function () { $('ovWin').hidden = true; re
 $('lost').addEventListener('click', getLost); $('lost2').addEventListener('click', getLost);
 $('share').addEventListener('click', share); $('share2').addEventListener('click', share);
 if (reduce) $('rmNote').hidden = false;
+openBow();
 $('wordForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var w = $('word').value.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9_.-]/g, '').slice(0, 18);
@@ -984,7 +1128,7 @@ $('card').addEventListener('click', function () {
   try { a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('toast').textContent = 'Postcard saved.'; }
   catch (err) { $('toast').textContent = 'Could not save the postcard in this browser.'; }
 });
-if (/[?&]debug\b/.test(location.search)) window.__dl = { arc: function () { return arc && { k: arc.k, over: arc.over, score: arc.score, lives: arc.lives, left: arc.left, words: arc.words && arc.words.map(function (w) { return w.ans; }), ball: arc.ball, pad: arc.pad }; }, mode: function () { return mode; }, dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
+if (/[?&]debug\b/.test(location.search)) window.__dl = { bow: function () { return arc && arc.k === 'bow' ? { ang: arc.ang, picked: arc.picked && arc.picked.id, shots: arc.shots, targets: arc.targets.map(function (q) { var p = tpos(q); return { id: q.id, x: p.x, y: p.y, r: q.r }; }) } : null; }, aim: function (v) { arc.ang = v; }, shoot: function () { arc.cool = 0; shoot(arc); }, arc: function () { return arc && { k: arc.k, over: arc.over, score: arc.score, lives: arc.lives, left: arc.left, words: arc.words && arc.words.map(function (w) { return w.ans; }), ball: arc.ball, pad: arc.pad }; }, mode: function () { return mode; }, dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
 })();
 </script>
 </body>
