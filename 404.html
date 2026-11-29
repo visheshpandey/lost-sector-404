@@ -69,6 +69,10 @@
   .help kbd{border:1px solid var(--dim);padding:0 5px;border-radius:4px;color:var(--hi)}
   .foot{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
   .small{font-size:12px;opacity:.8}
+  .word{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px 12px;border:1px dashed var(--dim)}
+  .word label{font-weight:700;color:var(--hi)}
+  .word input{flex:1;min-width:140px;font:inherit;color:var(--hi);background:transparent;border:0;border-bottom:2px solid var(--fg);padding:8px 2px;min-height:44px}
+  .word input:focus{outline:none;border-bottom-color:var(--hi)}
   @media (max-width:640px){
     #ovStart p{display:none} #ovStart h2{font-size:15px}
     #ovWin,#ovPause{position:fixed;z-index:50;background:rgba(0,0,0,.92)}
@@ -120,6 +124,7 @@
           <button class="btn ghost big" id="again2" type="button">Run it again</button>
           <button class="btn ghost big" id="lost2" type="button">Get lost again</button>
           <button class="btn ghost big" id="share2" type="button">Copy challenge</button>
+          <button class="btn ghost big" id="card" type="button">Save postcard</button>
         </div>
       </div>
     </div>
@@ -129,6 +134,11 @@
     <p class="help"><kbd>&larr;</kbd><kbd>&rarr;</kbd> move · <kbd>Space</kbd> jump (twice = double-jump) · <kbd>Esc</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> sound</p>
   </section>
 
+  <form class="word" id="wordForm" autocomplete="off">
+    <label for="word">Build a level from any word:</label>
+    <input id="word" maxlength="18" spellcheck="false" autocapitalize="off" placeholder="your-name">
+    <button class="btn" type="submit">Build it</button>
+  </form>
   <footer class="foot">
     <span id="best" class="small"></span>
     <span class="btns">
@@ -298,10 +308,11 @@ build();
 
 /* ================= game state ================= */
 var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var P, cam, shake, glitch, parts, crumbs, regrow, frames, running, started, paused, won, got, input, jumpBuf, trail, flash, deaths;
+var ghost = null, rec = [], P, cam, shake, glitch, parts, crumbs, regrow, frames, running, started, paused, won, got, input, jumpBuf, trail, flash, deaths;
 function reset() {
   build();
-  P = { x: spawn.x, y: spawn.y, w: 6, h: 9, vx: 0, vy: 0, ground: false, coyote: 0, jumps: 1, face: 1, sq: 1, cp: { x: spawn.x, y: spawn.y }, gold: false };
+  P = { x: spawn.x, y: spawn.y, w: 6, h: 9, vx: 0, vy: 0, ground: false, coyote: 0, jumps: 1, face: 1, sq: 1, cp: { x: spawn.x, y: spawn.y }, gold: false, inv: 0 };
+  rec = []; ghost = loadGhost();
   cam = 0; shake = 0; glitch = 0; parts = []; crumbs = {}; regrow = []; frames = 0; started = false; won = false; got = 0; jumpBuf = 0; trail = []; flash = 0; deaths = 0;
   hud();
 }
@@ -381,6 +392,7 @@ function moveY(o, dy) {
 function fmt(fr) { var s = fr / 60, m = Math.floor(s / 60); s = s - m * 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
 function hud() { $('hudP').textContent = 'PACKETS ' + got + '/' + totalPk; $('hudT').textContent = fmt(frames); }
 function bestKey() { return 'deadlink.best.' + hex; }
+function loadGhost() { try { var g = JSON.parse(localStorage.getItem('deadlink.ghost.' + hex) || 'null'); return g && g.length ? g : null; } catch (e) { return null; } }
 function getBest() { try { return +localStorage.getItem(bestKey()) || 0; } catch (e) { return 0; } }
 (function () { var b = getBest(); $('best').textContent = b ? 'Your best on this level: ' + fmt(b) : 'No record on this level yet.'; })();
 
@@ -391,7 +403,7 @@ function die() {
   burst(P.x + 3, P.y + 4, 30, pal.hi, 2.2);
   say('Glitched! Respawning at the last checkpoint.');
 }
-function respawn() { P.x = P.cp.x; P.y = P.cp.y; P.vx = 0; P.vy = 0; }
+function respawn() { P.x = P.cp.x; P.y = P.cp.y; P.vx = 0; P.vy = 0; P.inv = 90; }
 function update() {
   // particles always
   for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += q.g; q.vx *= 0.98; if (--q.l <= 0) parts.splice(i, 1); }
@@ -399,11 +411,12 @@ function update() {
   if (shake > 0) shake *= 0.85; if (shake < 0.2) shake = 0; if (flash > 0) flash--;
   if (!running || paused) return;
   if (glitch > 0) { glitch--; if (glitch === 12) respawn(); return; }
+  if (P.inv > 0) P.inv--;
   if (won) return;
 
   var L = input.left, Rt = input.right;
   if (!started && (L || Rt || jumpBuf > 0)) started = true;
-  if (started) frames++;
+  if (started) { frames++; if (frames % 2 === 0) rec.push(Math.round(P.x), Math.round(P.y)); }
   var acc = P.ground ? 0.34 : 0.22;
   if (L) { P.vx -= acc; P.face = -1; } if (Rt) { P.vx += acc; P.face = 1; }
   if (!L && !Rt) P.vx *= P.ground ? 0.7 : 0.95;
@@ -425,8 +438,9 @@ function update() {
     P.ground = true; P.vy = 0;
     if (!wasG) { P.sq = 0.7; if (fallV > 3.2) { shake = reduce ? 0 : 2.5; burst(P.x + 3, P.y + P.h, 8, pal.fg, 0.9, 0.6); } }
     var t0 = Math.floor(P.x / T), t1 = Math.floor((P.x + P.w - 0.01) / T), perm = true;
-    for (var tx = t0; tx <= t1; tx++) if (map[tx] && map[tx][hit] === 2) { perm = false; var kk = tx + ',' + hit; if (!crumbs[kk]) { crumbs[kk] = { x: tx, y: hit, t: 0 }; } }
-    if (perm && P.x > P.cp.x - 2) { P.cp.x = P.x; P.cp.y = P.y; }
+    for (var tx = t0; tx <= t1; tx++) { if (!wall(tx, hit)) perm = false; if (map[tx] && map[tx][hit] === 2) { var kk = tx + ',' + hit; if (!crumbs[kk]) { crumbs[kk] = { x: tx, y: hit, t: 0 }; } } }
+    // Only save a checkpoint on solid ground with a full tile of floor on both sides (never on a ledge edge).
+    if (perm && wall(t0 - 1, hit) && wall(t1 + 1, hit) && !wall(t0, hit - 1) && P.x > P.cp.x - 2) { P.cp.x = P.x; P.cp.y = P.y; }
   }
   P.sq += (1 - P.sq) * 0.2;
   if (P.y > ROWS * T + 24) die();
@@ -447,7 +461,7 @@ function update() {
     b.x += b.vx;
     if (P.x < b.x + b.w && P.x + P.w > b.x && P.y < b.y + b.h && P.y + P.h > b.y) {
       if (P.vy > 0.5 && P.y + P.h - b.y < 6) { b.dead = 1; P.vy = -3.8; P.jumps = 1; sfx.stomp(); shake = reduce ? 0 : 4; burst(b.x + 4, b.y + 3, 18, pal.bug, 1.8); say('Bug stomped.'); }
-      else die();
+      else if (!P.inv) die();
     } }
   // packets
   for (i = 0; i < packets.length; i++) { var p = packets[i]; if (p.got) continue;
@@ -465,9 +479,9 @@ function update() {
 }
 function win() {
   won = true; sfx.win(); glitch = 0; shake = reduce ? 0 : 3; burst(portal.x, portal.y - 6, 60, pal.acc, 2.6); hud();
-  var best = getBest(), nb = !best || frames < best; if (nb) { try { localStorage.setItem(bestKey(), frames); } catch (e) { } }
+  var best = getBest(), nb = !best || frames < best; if (nb) { try { localStorage.setItem(bestKey(), frames); localStorage.setItem('deadlink.ghost.' + hex, JSON.stringify(rec)); } catch (e) { } }
   $('wTime').textContent = fmt(frames); $('wPk').textContent = got + '/' + totalPk; $('wBest').textContent = fmt(nb ? frames : best);
-  var msg = (nb && best ? 'New record! ' : '') + (got === totalPk ? 'Every packet recovered. ' : '') + (secret.got ? 'You even found the golden byte. ' : 'There is a golden byte hidden up high somewhere. ') + 'Your broken link "' + labelText + '" has been beaten.';
+  var msg = (nb && best ? 'New record! ' : '') + (got === totalPk ? 'Every packet recovered. ' : '') + (nb && best ? 'Your new ghost is saved. Race it next time. ' : '') + (secret.got ? 'You even found the golden byte. ' : 'There is a golden byte hidden up high somewhere. ') + 'Your broken link "' + labelText + '" has been beaten.';
   $('wMsg').textContent = msg; $('winT').textContent = secret.got ? 'WELCOME HOME, LEGEND' : 'WELCOME HOME';
   setTimeout(function () { $('ovWin').hidden = false; var a = $('ovWin').querySelector('a'); if (a) a.focus(); }, 650);
   say('You reached home in ' + fmt(frames) + '.');
@@ -544,8 +558,12 @@ function draw() {
   // particles
   for (i = 0; i < parts.length; i++) { var q2 = parts[i]; bx.globalAlpha = Math.min(1, q2.l / 20); bx.fillStyle = q2.c; bx.fillRect(Math.round(q2.x), Math.round(q2.y), q2.s, q2.s); }
   bx.globalAlpha = 1;
+  // ghost of your best run
+  if (ghost && started) { var gi = Math.min(ghost.length - 2, (frames >> 1) * 2 - 2); if (gi >= 0) { var gx = ghost[gi], gy = ghost[gi + 1];
+    bx.globalAlpha = 0.35 + 0.1 * Math.sin(t * 0.2); bx.strokeStyle = pal.acc; bx.strokeRect(gx + 0.5, gy + 0.5, P.w - 1, P.h - 1);
+    text('best', gx - 5, gy - 8, 1, pal.acc, 0.55); bx.globalAlpha = 1; } }
   // player
-  if (glitch === 0 || glitch < 12 && t % 4 < 2) {
+  if ((glitch === 0 || glitch < 12 && t % 4 < 2) && !(P.inv && t % 6 < 3)) {
     var col = P.gold ? '#ffd84d' : pal.hi;
     if (Math.abs(P.vx) > 1.4 || !P.ground) for (i = 0; i < trail.length; i++) { bx.globalAlpha = i / trail.length * 0.25; bx.fillStyle = pal.fg; bx.fillRect(Math.round(trail[i].x), Math.round(trail[i].y), P.w, P.h); }
     bx.globalAlpha = 1;
@@ -591,7 +609,8 @@ function inGame() { var a = document.activeElement; return running && !paused &&
 var KL = ['ArrowLeft', 'a', 'A'], KR = ['ArrowRight', 'd', 'D'], KJ = [' ', 'ArrowUp', 'w', 'W', 'z', 'Z', 'k', 'K'];
 document.addEventListener('keydown', function (e) {
   var k = e.key;
-  if (!running && k === 'Enter' && !$('ovStart').hidden) { e.preventDefault(); start(); return; }
+  var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (!running && k === 'Enter' && !$('ovStart').hidden && !typing) { e.preventDefault(); start(); return; }
   if ((k === 'Escape' || k === 'p' || k === 'P') && running && !won) { e.preventDefault(); togglePause(); return; }
   if ((k === 'm' || k === 'M') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) { setSound(!soundOn); return; }
   if (!inGame()) return;
@@ -623,7 +642,7 @@ function start() {
   if (!reduce) { var sc = $('screen'); sc.classList.remove('poweron'); void sc.offsetWidth; sc.classList.add('poweron'); }
   view.setAttribute('tabindex', '-1'); view.focus({ preventScroll: true });
   if (window.innerWidth < 640) $('screen').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-  say('Level started. Run right. Reach the home portal.');
+  say('Level started. Run right. Reach the home portal.' + (ghost ? ' Your best-run ghost is racing you.' : ''));
 }
 function togglePause() {
   paused = !paused; $('ovPause').hidden = !paused; input.left = input.right = input.jump = false;
@@ -643,6 +662,25 @@ $('again2').addEventListener('click', function () { $('ovWin').hidden = true; re
 $('lost').addEventListener('click', getLost); $('lost2').addEventListener('click', getLost);
 $('share').addEventListener('click', share); $('share2').addEventListener('click', share);
 if (reduce) $('rmNote').hidden = false;
+$('wordForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var w = $('word').value.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9_.-]/g, '').slice(0, 18);
+  if (!w) { $('toast').textContent = 'Type a word first (letters and numbers work best).'; $('word').focus(); return; }
+  location.href = base + w;
+});
+$('card').addEventListener('click', function () {
+  var c = document.createElement('canvas'); c.width = 960; c.height = 540; var x = c.getContext('2d');
+  x.imageSmoothingEnabled = false; x.drawImage(buf, 0, 0, 960, 540);
+  x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, 360, 960, 180);
+  x.fillStyle = pal.hi; x.font = 'bold 40px ui-monospace,Menlo,Consolas,monospace'; x.fillText('I ESCAPED A BROKEN LINK', 36, 414);
+  x.fillStyle = pal.fg; x.font = '26px ui-monospace,Menlo,Consolas,monospace';
+  x.fillText((labelText.length > 34 ? labelText.slice(0, 34) + '…' : labelText) + '  ·  ' + fmt(frames) + '  ·  packets ' + got + '/' + totalPk + (secret.got ? '  ·  golden byte' : ''), 36, 458);
+  x.fillStyle = pal.acc; x.font = '22px ui-monospace,Menlo,Consolas,monospace'; x.fillText('LOSTOS · DEAD LINK RUN · sector 0x' + hex + '  ·  can you beat it?', 36, 500);
+  x.fillStyle = 'rgba(0,0,0,.18)'; for (var y = 0; y < 540; y += 3) x.fillRect(0, y, 960, 1);
+  var a = document.createElement('a'); a.download = 'dead-link-run-' + hex.toLowerCase() + '.png';
+  try { a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('toast').textContent = 'Postcard saved.'; }
+  catch (err) { $('toast').textContent = 'Could not save the postcard in this browser.'; }
+});
 if (/[?&]debug\b/.test(location.search)) window.__dl = { dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got }; }, input: input, jump: function () { jumpBuf = 8; } };
 })();
 </script>

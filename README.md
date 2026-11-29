@@ -14,7 +14,10 @@
 - **Game feel:** fixed 60 Hz timestep, coyote time, jump buffering, variable jump height, double jump, squash and stretch, after-image trail, chromatic split at speed, particles, screen shake, glitch respawn, checkpoints.
 - **Rendering:** a 320×180 pixel buffer scaled crisp, with two-pass downsampled bloom, CRT scanlines and vignette, a power-on animation, parallax stars, a server-tower skyline with blinking windows, and binary rain.
 - **Sound:** off by default with a visible toggle. Everything is synthesised with Web Audio: SFX and a seeded bass and lead loop.
-- **Extras:** speedrun timer with per-level best (localStorage), "Copy challenge" link, "Get lost again" (random new level), pause, restart.
+- **Ghost race:** your best run on each level is recorded and replays as a gold "BEST" ghost you race next time.
+- **Build a level from any word:** type your name (or anything) and play it as a level instantly.
+- **Victory postcard:** a downloadable PNG of your run with your time, packets and broken link.
+- **Extras:** speedrun timer with per-level best (localStorage), "Copy challenge" link, "Get lost again" (random new level), pause, restart, checkpoints, and blinking invulnerability after respawn.
 
 ## Brief compliance
 
