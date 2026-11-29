@@ -2,88 +2,83 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>404 · Lost Sector · LOSTOS</title>
-<meta name="description" content="This page doesn't exist. Every wrong address on this site boots its own lost sector. Explore it, or go home.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>404 · Dead Link Run · LOSTOS</title>
+<meta name="description" content="This page doesn't exist, so your broken link became a level. Run across its letters and reach the HOME portal, or just click Home.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#050a06">
-<!-- Fully self-contained (no external requests) so it renders identically at any missing path, at any depth. -->
+<meta name="theme-color" content="#030805">
+<!-- One self-contained file: no external requests, so it renders the same at any missing path, at any depth. -->
 <style>
-  :root{
-    --bg:#040805; --panel:#07110a; --fg:#7dff9b; --hi:#e6ffec; --dim:#3d8f57;
-    --glow:rgba(125,255,155,.45); --warn:#ffcf5c;
-    --mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;
-  }
-  body.p-amber{--fg:#ffb347;--hi:#fff1dc;--dim:#a8742c;--glow:rgba(255,179,71,.45)}
-  body.p-cyan{--fg:#6ff3ff;--hi:#e4fdff;--dim:#3a96a0;--glow:rgba(111,243,255,.45)}
-  body.p-magenta{--fg:#ff8ae0;--hi:#ffe9f8;--dim:#a8568f;--glow:rgba(255,138,224,.45)}
-  body.p-ice{--fg:#b9d4ff;--hi:#f2f6ff;--dim:#6f86ad;--glow:rgba(185,212,255,.45)}
-  body.gold{--fg:#ffd84d;--hi:#fffbe6;--dim:#b8962a;--glow:rgba(255,216,77,.55)}
+  :root{--bg:#030805;--fg:#7dff9b;--hi:#e6ffec;--dim:#3d8f57;--acc:#ffcf5c;--glow:rgba(125,255,155,.45);
+    --mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace}
+  body.amber{--fg:#ffb347;--hi:#fff1dc;--dim:#b07a30;--acc:#7df9ff;--glow:rgba(255,179,71,.45)}
+  body.cyan{--fg:#6ff3ff;--hi:#e4fdff;--dim:#3a98a3;--acc:#ff8ae0;--glow:rgba(111,243,255,.45)}
+  body.magenta{--fg:#ff8ae0;--hi:#ffe9f8;--dim:#b05a96;--acc:#7dff9b;--glow:rgba(255,138,224,.45)}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg)}
-  body{color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.5;min-height:100vh;text-shadow:0 0 6px var(--glow)}
+  body{color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.5;min-height:100vh;text-shadow:0 0 6px var(--glow);
+    background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.05),transparent 60%),var(--bg)}
   a{color:var(--hi)}
   :focus-visible{outline:3px solid var(--hi);outline-offset:3px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .wrap{max-width:860px;margin:0 auto;padding:12px 14px 40px}
-
-  /* Top bar: the escape route is always visible, before anything else */
+  .wrap{max-width:1000px;margin:0 auto;padding:10px 14px 40px}
   .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--dim);padding-bottom:10px}
-  .brand{font-weight:700;letter-spacing:.08em}
-  .brand b{color:var(--hi)}
+  .brand{font-weight:700;letter-spacing:.12em}.brand b{color:var(--hi)}
   .btns{display:flex;flex-wrap:wrap;gap:8px}
-  .btn{font:inherit;font-weight:700;color:var(--bg);background:var(--fg);border:2px solid var(--fg);padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;text-shadow:none;box-shadow:0 0 12px var(--glow)}
+  .btn{font:inherit;font-weight:700;color:var(--bg);background:var(--fg);border:2px solid var(--fg);padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer;
+    text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-shadow:none;box-shadow:0 0 14px var(--glow)}
   .btn.ghost{background:transparent;color:var(--fg);text-shadow:0 0 6px var(--glow)}
   .btn:hover{filter:brightness(1.15)}
+  .notice h1{font-size:clamp(20px,5vw,30px);margin:14px 0 4px;color:var(--hi)}
+  .notice p{margin:4px 0}
+  .path{color:var(--hi);overflow-wrap:anywhere;background:rgba(255,255,255,.07);padding:0 4px}
+  .dym{border-left:3px solid var(--fg);padding:2px 10px;margin:8px 0}
 
-  .notice h1{font-size:clamp(20px,5.4vw,30px);margin:16px 0 6px;color:var(--hi)}
-  .notice p{margin:6px 0}
-  code,.path{color:var(--hi);overflow-wrap:anywhere;background:rgba(255,255,255,.06);padding:0 4px}
-  .dym{border-left:3px solid var(--fg);padding:4px 10px;margin:10px 0}
-
-  /* CRT */
-  .crt{position:relative;margin-top:14px;background:radial-gradient(ellipse at center,var(--panel),#020403 85%);border:2px solid var(--dim);border-radius:18px;padding:14px;overflow:hidden;box-shadow:inset 0 0 50px rgba(0,0,0,.9),0 0 22px var(--glow)}
-  .crt::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.28) 2px 3px);z-index:3}
-  .crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55));z-index:3}
-  .crt.on{animation:flick 6s infinite}
-  .boot{min-height:6.5em;white-space:pre-wrap;color:var(--dim);font-size:13px}
-  .boot .ok{color:var(--fg)} .boot .bad{color:var(--warn)}
-  .title{margin:8px 0 2px;font-size:clamp(16px,4.4vw,22px);color:var(--hi)}
-  .meta{font-size:12px;color:var(--dim);margin:0 0 8px}
-  pre.scene{margin:0;font-family:var(--mono);font-size:clamp(11px,2.9vw,16px);line-height:1.15;white-space:pre;overflow:hidden;color:var(--fg);min-height:15em}
-  .story p{margin:6px 0}
-  .tuner{margin-top:12px;display:grid;gap:6px}
-  .tuner label{font-weight:700}
-  input[type=range]{width:100%;accent-color:var(--fg);height:44px;cursor:pointer;background:transparent}
-  .meter{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
-  .bars{letter-spacing:2px}
-  .found{margin-top:12px;border:2px solid var(--fg);padding:10px 12px;background:rgba(255,255,255,.04)}
-  .found[hidden],.secret[hidden]{display:none}
-  .found h2,.secret h2{margin:0 0 4px;font-size:17px;color:var(--hi)}
-  .secret{margin-top:12px;border:2px dashed var(--hi);padding:10px 12px}
-
-  /* Terminal */
-  .term{margin-top:16px;border:1px solid var(--dim);background:#020402;padding:10px 12px}
-  .term h2{margin:0 0 6px;font-size:14px;color:var(--dim);font-weight:400}
-  .log{max-height:220px;overflow:auto;white-space:pre-wrap;font-size:14px;margin:0 0 6px}
-  .log .u{color:var(--hi)} .log .e{color:var(--warn)}
-  .prompt{display:flex;gap:8px;align-items:center}
-  .prompt span{color:var(--hi);white-space:nowrap}
-  .prompt input{flex:1;min-width:0;font:inherit;color:var(--hi);background:transparent;border:0;border-bottom:1px solid var(--dim);padding:8px 2px;min-height:44px;caret-color:var(--fg)}
-  .prompt input:focus{outline:none;border-bottom-color:var(--hi)}
-
-  .foot{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
-  .frag{letter-spacing:.06em}
-  .small{font-size:12px;color:var(--dim)}
-
-  @keyframes flick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.9}94%{opacity:1}97%{opacity:.95}}
+  /* ---------- the stage ---------- */
+  .stage{position:relative;margin-top:12px;border-radius:22px;padding:10px;background:linear-gradient(#151a16,#0a0d0b);
+    box-shadow:0 0 0 2px #202a22,0 0 40px var(--glow),inset 0 2px 0 #2a332c}
+  .screen{position:relative;aspect-ratio:16/9;width:100%;border-radius:14px;overflow:hidden;background:#000}
+  .screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
+  .screen::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.22) 2px 3px)}
+  .screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:14px;
+    background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.6));box-shadow:inset 0 0 30px rgba(0,0,0,.8)}
+  .screen.poweron{animation:power .9s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes power{0%{transform:scale(1,.006);filter:brightness(6)}45%{transform:scale(1,.006);filter:brightness(6)}70%{transform:scale(1,1.02);filter:brightness(2)}100%{transform:none;filter:none}}
+  .hud{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;justify-content:space-between;gap:8px;padding:8px 12px;font-size:clamp(10px,1.9vw,14px);
+    color:var(--hi);pointer-events:none;text-shadow:0 0 6px var(--glow),0 1px 0 #000}
+  .hud .mid{opacity:.8;text-align:center;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
+    padding:14px;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,.85))}
+  .ov[hidden]{display:none}
+  .ov h2{margin:0;color:var(--hi);font-size:clamp(16px,4.2vw,34px);letter-spacing:.04em}
+  .ov p{margin:0;max-width:44em;font-size:clamp(11px,2vw,15px)}
+  .ov .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+  .ov .k{color:var(--acc)}
+  .big{font-size:clamp(14px,2.6vw,18px);padding:10px 22px}
+  .blink{animation:bl 1.1s steps(2) infinite}@keyframes bl{50%{opacity:.35}}
+  .stats{display:grid;grid-template-columns:repeat(3,auto);gap:4px 18px;font-size:clamp(11px,2vw,15px)}
+  .stats b{color:var(--hi);display:block;font-size:1.4em}
+  .pad{display:none;justify-content:space-between;gap:10px;margin-top:10px;user-select:none;-webkit-user-select:none}
+  .pad.on{display:flex}
+  .pad button{font:inherit;font-weight:700;font-size:20px;min-height:64px;flex:1;border:2px solid var(--fg);background:rgba(255,255,255,.04);color:var(--fg);
+    border-radius:14px;touch-action:none;text-shadow:0 0 6px var(--glow)}
+  .pad button.j{flex:1.4;background:var(--fg);color:var(--bg);text-shadow:none}
+  .pad button.down{filter:brightness(1.4)}
+  .help{font-size:13px;color:var(--fg);opacity:.85;margin:10px 2px 0}
+  .help kbd{border:1px solid var(--dim);padding:0 5px;border-radius:4px;color:var(--hi)}
+  .foot{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
+  .small{font-size:12px;opacity:.8}
+  @media (max-width:640px){
+    #ovStart p{display:none} #ovStart h2{font-size:15px}
+    #ovWin,#ovPause{position:fixed;z-index:50;background:rgba(0,0,0,.92)}
+    #ovWin .row,#ovPause .row{flex-direction:column;width:100%;max-width:320px}
+  }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="p-green">
-<a class="sr" href="#cmd">Skip to terminal</a>
+<body>
 <div class="wrap">
-
   <header class="bar">
     <div class="brand">LOSTOS <b>v4.04</b></div>
     <nav class="btns" aria-label="Ways out">
@@ -93,361 +88,562 @@
     </nav>
   </header>
 
-  <section class="notice" aria-labelledby="h">
-    <h1 id="h">404: this page doesn't exist</h1>
+  <section class="notice" aria-labelledby="h1">
+    <h1 id="h1">404: this page doesn't exist</h1>
     <p>Nothing lives at <span class="path" id="path">this address</span>. It may have moved, been deleted, or been typed a little wrong.</p>
     <p class="dym" id="dym">Home is always one click away, at the top.</p>
-    <p>On this site, every wrong address boots its own <strong>lost sector</strong>, a tiny world built from what you typed. Explore yours below, or leave any time.</p>
+    <p>So we turned your broken link into a level. <strong>Run across its letters to the HOME portal</strong>, or skip it and use the buttons above.</p>
   </section>
 
-  <section class="crt" id="crt" aria-labelledby="title">
-    <div class="boot" id="boot" aria-hidden="true"></div>
-    <h2 class="title" id="title">Lost sector</h2>
-    <p class="meta" id="meta"></p>
-    <pre class="scene" id="scene" aria-hidden="true"></pre>
-    <p class="sr" id="scenedesc"></p>
-    <div class="story" id="story"></div>
+  <section class="stage" aria-label="Dead Link Run, a playable level built from your broken link">
+    <div class="screen" id="screen">
+      <canvas id="view" role="img" aria-label="A neon platformer level. The letters of the address you typed are giant blocks forming the terrain. A small glowing cursor character runs toward a HOME portal at the far right."></canvas>
+      <div class="hud" aria-hidden="true"><span id="hudP">PACKETS 0/0</span><span class="mid" id="hudS"></span><span id="hudT">00:00.0</span></div>
 
-    <div class="tuner">
-      <label for="tuner">Signal tuner: slide until the static clears</label>
-      <input type="range" id="tuner" min="0" max="100" value="50" aria-describedby="sig">
-      <div class="meter"><span>SIGNAL <span class="bars" id="bars" aria-hidden="true">[.....]</span></span><span id="sig" aria-live="polite">Signal is weak. Keep tuning.</span></div>
+      <div class="ov" id="ovStart">
+        <h2 id="secTitle">SECTOR 0x0000</h2>
+        <p class="desc">Your broken link <span class="path" id="linkLabel"></span> is now the terrain. Its letters are holographic: jump up through them, land on top, and move fast, because they <span class="k">crumble</span>. Grab the <span class="k">data packets</span>, stomp the <span class="k">bugs</span>, and reach the <span class="k">HOME portal</span>.</p>
+        <div class="row"><button class="btn big" id="play" type="button">&#9654; PLAY <span class="blink">(Enter)</span></button></div>
+        <p class="small" id="ctrlHint">Arrows or A/D to move. Space, W or Up to jump, and press it again mid-air to double-jump. Esc pauses.</p>
+        <p class="small" id="rmNote" hidden>Reduced motion is on, so shake, flicker and glitch effects are off.</p>
+      </div>
+      <div class="ov" id="ovPause" hidden>
+        <h2>PAUSED</h2>
+        <div class="row"><button class="btn big" id="resume" type="button">Resume</button><button class="btn ghost big" id="restart" type="button">Restart</button><a class="btn ghost big" data-home href="/lost-sector-404/">Go home</a></div>
+      </div>
+      <div class="ov" id="ovWin" hidden aria-live="polite">
+        <h2 id="winT">WELCOME HOME</h2>
+        <div class="stats"><span>TIME<b id="wTime">0</b></span><span>PACKETS<b id="wPk">0</b></span><span>BEST<b id="wBest">0</b></span></div>
+        <p id="wMsg"></p>
+        <div class="row">
+          <a class="btn big" data-home href="/lost-sector-404/">Enter the homepage</a>
+          <button class="btn ghost big" id="again2" type="button">Run it again</button>
+          <button class="btn ghost big" id="lost2" type="button">Get lost again</button>
+          <button class="btn ghost big" id="share2" type="button">Copy challenge</button>
+        </div>
+      </div>
     </div>
-
-    <div class="found" id="found" hidden aria-live="polite">
-      <h2 id="foundT">File recovered</h2>
-      <p id="foundP"></p>
+    <div class="pad" id="pad" aria-hidden="true">
+      <button type="button" data-k="left">&#9664;</button><button type="button" data-k="right">&#9654;</button><button type="button" class="j" data-k="jump">JUMP</button>
     </div>
-    <div class="secret" id="secret" hidden aria-live="polite">
-      <h2>ROOT KEY ASSEMBLED</h2>
-      <p>You recovered fragments from three different lost sectors. Here's the secret: the homepage got lost once too. That's why every wrong turn here builds a new place instead of a wall. Type <code>sudo home</code> in the terminal for the VIP exit.</p>
-    </div>
-  </section>
-
-  <section class="term" aria-labelledby="th">
-    <h2 id="th">TERMINAL: type <code>help</code>, or <code>home</code> to leave</h2>
-    <div class="log" id="log" role="log" aria-live="polite"></div>
-    <form class="prompt" id="form" autocomplete="off">
-      <span aria-hidden="true">lost@sector:~$</span>
-      <label class="sr" for="cmd">Terminal command</label>
-      <input id="cmd" name="cmd" spellcheck="false" autocapitalize="off" placeholder="help">
-    </form>
+    <p class="help"><kbd>&larr;</kbd><kbd>&rarr;</kbd> move · <kbd>Space</kbd> jump (twice = double-jump) · <kbd>Esc</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> sound</p>
   </section>
 
   <footer class="foot">
-    <span class="frag" id="frag">FRAGMENTS 0/3</span>
+    <span id="best" class="small"></span>
     <span class="btns">
-      <button class="btn ghost" id="again" type="button">Get lost again</button>
-      <button class="btn ghost" id="share" type="button">Copy this sector's link</button>
+      <button class="btn ghost" id="lost" type="button">Get lost again (new level)</button>
+      <button class="btn ghost" id="share" type="button">Copy this level's link</button>
     </span>
   </footer>
   <p class="small" id="toast" aria-live="polite"></p>
-  <p class="small">No trackers, no cookies, sound stays off until you turn it on. <a id="about" href="/lost-sector-404/about/">About and credits</a></p>
-  <noscript><p>JavaScript is off, so the lost sector can't boot. The Home link at the top still works.</p></noscript>
+  <p class="small">No trackers, no cookies. Sound stays off until you turn it on. <a id="about" href="/lost-sector-404/about/">About and credits</a></p>
+  <p class="sr" id="say" aria-live="polite"></p>
+  <noscript><p>JavaScript is off, so the level can't run. The Home link at the top still works.</p></noscript>
 </div>
 
 <script>
 (function () {
-  'use strict';
-  var $ = function (id) { return document.getElementById(id); };
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
 
-  /* ---------- where are we ---------- */
-  var BASE = '/lost-sector-404/';
-  var base = location.pathname.indexOf(BASE) === 0 ? BASE : '/';
-  var raw = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : location.pathname;
-  var rel; try { rel = decodeURIComponent(raw); } catch (e) { rel = raw; }
-  rel = rel.replace(/\/+$/, '');
-  var shown; try { shown = decodeURIComponent(location.pathname); } catch (e) { shown = location.pathname; }
-  $('path').textContent = shown + location.search;
-  document.querySelectorAll('[data-home]').forEach(function (a) { a.href = base; });
-  $('back').href = base; $('about').href = base + 'about/';
-  function goHome() { location.href = base; }
-  function goBack() {
-    // A fresh tab has no history (and arrivals from other sites shouldn't be bounced away), so fall back to home.
-    var sameSite = document.referrer && document.referrer.indexOf(location.origin) === 0;
-    if (history.length > 1 && sameSite) history.back(); else goHome();
-  }
-  $('back').addEventListener('click', function (e) { e.preventDefault(); goBack(); });
+/* ================= where are we ================= */
+var BASE = '/lost-sector-404/';
+var base = location.pathname.indexOf(BASE) === 0 ? BASE : '/';
+var raw = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : location.pathname;
+var rel; try { rel = decodeURIComponent(raw); } catch (e) { rel = raw; }
+rel = rel.replace(/\/+$/, '');
+var shown; try { shown = decodeURIComponent(location.pathname); } catch (e) { shown = location.pathname; }
+$('path').textContent = shown + location.search;
+document.querySelectorAll('[data-home]').forEach(function (a) { a.href = base; });
+$('back').href = base; $('about').href = base + 'about/';
+function goHome() { location.href = base; }
+function goBack() {
+  var same = document.referrer && document.referrer.indexOf(location.origin) === 0;
+  if (history.length > 1 && same) history.back(); else goHome();
+}
+$('back').addEventListener('click', function (e) { e.preventDefault(); goBack(); });
+function say(t) { $('say').textContent = ''; setTimeout(function () { $('say').textContent = t; }, 30); }
 
-  /* ---------- seeded randomness from the URL ---------- */
-  function hash(s) { var h = 2166136261 >>> 0; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  var key = (rel || '(blank)').toLowerCase();
-  var seed = hash(key);
-  var R = rng(seed);
-  var pick = function (arr) { return arr[Math.floor(R() * arr.length)]; };
-  var hex = ('0000' + (seed & 0xffff).toString(16).toUpperCase()).slice(-4);
-
-  var palettes = ['p-green', 'p-amber', 'p-cyan', 'p-magenta', 'p-ice'];
-  var palette = pick(palettes);
-  var adj = ['Humming', 'Drowned', 'Velvet', 'Forgotten', 'Upside-down', 'Whispering', 'Overclocked', 'Sleepy', 'Fractal', 'Rusted', 'Glass', 'Inverted', 'Lonely', 'Electric', 'Paper', 'Midnight', 'Buffering', 'Haunted-ish'];
-  var noun = ['Archive', 'Dunes', 'Lighthouse', 'Server Farm', 'Orchard', 'Cathedral', 'Swamp', 'Library', 'Harbor', 'Observatory', 'Glacier', 'Bazaar', 'Junkyard', 'Garden', 'Station', 'Canyon', 'Cache', 'Recycle Bin'];
-  var weather = ['It is raining semicolons.', 'A cold wind of dropped packets blows east.', 'The sky renders at 4 frames per second.', 'Fog of uncompressed bitmaps hangs low.', 'Two moons. One of them is a loading spinner.', 'It smells faintly of warm CRT dust.'];
-  var daemons = [
-    { name: 'a lost cursor named Blinky', art: ['|>_'] },
-    { name: 'a moth that ate a stack trace', art: ['\\(o)/'] },
-    { name: 'a retired screensaver', art: ['<(o.o)>'] },
-    { name: 'a daemon who misplaced its PID', art: ['{-.-}'] },
-    { name: 'a dial-up tone from 1997, still waiting', art: ['~(@_@)~'] },
-    { name: 'a semicolon that ran away from home', art: ['(;_;)'] },
-    { name: 'a very small, very polite robot', art: ['[^_^]'] },
-    { name: 'a cat that walked across the keyboard', art: ['=^.^='] }
-  ];
-  var items = ['the last save file of a game nobody finished', 'a 64x64 JPEG of a sunset', 'the Wi-Fi password to a router from 2003', 'a love letter saved as untitled.txt', 'half of a MIDI song', 'the coordinates of the real homepage', 'a bookmark to a site that no longer exists', 'the first email anyone ever replied-all to'];
-  var structures = [
-    ['  /\\  ', '  ||  ', ' /__\\ ', ' |[]| '],
-    ['  |   ', '  |=  ', '  |   ', ' _|_  '],
-    [' .--. ', ' |  | ', ' |  | '],
-    [' [==] ', ' [==] ', ' [==] ', ' [==] '],
-    [' \\_/  ', '  |   ', ' _|_  '],
-    ['  []  ', ' [  ] ', '[    ]']
-  ];
-  var daemon = pick(daemons), item = pick(items), struct = pick(structures);
-  var name = 'The ' + pick(adj) + ' ' + pick(noun);
-  var wx = pick(weather);
-  var target = 8 + Math.floor(R() * 84);
-  var sceneSeed = Math.floor(R() * 1e9);
-  var fragId = 'F' + hex;
-
-  document.body.className = palette;
-  var label = rel ? ('"' + (rel.length > 40 ? rel.slice(0, 40) + '…' : rel) + '"') : 'a blank address';
-  $('title').textContent = 'SECTOR 0x' + hex + ': ' + name;
-  $('meta').textContent = 'built from ' + label + ' · palette ' + palette.slice(2) + ' · visitor #' + (seed % 9973);
-  var story = [
-    'Somebody typed ' + label + ' and the network couldn\'t find it, so it built this place instead. ' + wx,
-    'Here lives ' + daemon.name + '. It is guarding ' + item + ', but the signal is too noisy to read it.',
-    'Tune the dial until the static clears to recover the file. Every wrong URL is a different sector with a different file.'
-  ];
-  story.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; $('story').appendChild(p); });
-  $('scenedesc').textContent = 'A retro terminal landscape: hills, stars, a small structure, and ' + daemon.name + ', partly hidden by static.';
-
-  /* ---------- scene ---------- */
-  var ROWS = 13, grid = null, cols = 48;
-  function measureCols() {
-    var pre = $('scene'), s = document.createElement('span');
-    s.textContent = 'MMMMMMMMMM'; s.style.visibility = 'hidden'; s.style.position = 'absolute';
-    pre.appendChild(s); var cw = s.getBoundingClientRect().width / 10; pre.removeChild(s);
-    var w = pre.clientWidth || 320;
-    return Math.max(26, Math.min(72, Math.floor(w / (cw || 8))));
-  }
-  function stamp(g, art, x, bottom) {
-    for (var i = 0; i < art.length; i++) {
-      var y = bottom - art.length + i; if (y < 0) continue;
-      for (var j = 0; j < art[i].length; j++) { var c = art[i][j]; if (c !== ' ' && g[y] && x + j < cols) g[y][x + j] = c; }
-    }
-  }
-  function build() {
-    var r = rng(sceneSeed), g = [], x, y;
-    cols = measureCols();
-    for (y = 0; y < ROWS; y++) { g.push([]); for (x = 0; x < cols; x++) g[y].push(' '); }
-    for (y = 0; y < 6; y++) for (x = 0; x < cols; x++) if (r() < 0.045) g[y][x] = r() < 0.7 ? '.' : (r() < 0.5 ? '*' : '+');
-    var mx = 2 + Math.floor(r() * (cols - 6)); g[1][mx] = '('; g[1][mx + 1] = ')';
-    var h = [], cur = 3 + Math.floor(r() * 3);
-    for (x = 0; x < cols; x++) { var d = r(); cur += d < 0.3 ? -1 : (d < 0.6 ? 1 : 0); cur = Math.max(2, Math.min(6, cur)); h.push(cur); }
-    for (x = 0; x < cols; x++) {
-      var top = ROWS - h[x];
-      for (y = top + 1; y < ROWS; y++) { var dd = y - top; g[y][x] = dd < 2 ? '.' : (dd < 3 ? ':' : (dd < 4 ? '%' : '#')); }
-      var nx = x + 1 < cols ? h[x + 1] : h[x], px = x > 0 ? h[x - 1] : h[x];
-      g[top][x] = nx > h[x] ? '/' : (px > h[x] ? '\\' : '_');
-    }
-    var sw = struct[0].length;
-    var sx = 2 + Math.floor(r() * Math.max(1, Math.floor(cols / 2) - sw - 2));
-    var stop = ROWS - Math.max.apply(null, h.slice(sx, sx + sw));
-    stamp(g, struct, sx, stop);
-    var dart = daemon.art, dw = dart[0].length;
-    var dx = Math.floor(cols / 2) + 2 + Math.floor(r() * Math.max(1, Math.floor(cols / 2) - dw - 4));
-    var dtop = ROWS - Math.max.apply(null, h.slice(dx, dx + dw));
-    stamp(g, dart, dx, dtop);
-    grid = { g: g, sx: sx, stop: stop, sw: sw };
-  }
-  var GL = '#%&@$!?<>/\\|01~^=+';
-  var tuned = false;
-  function render(p) {
-    if (!grid) build();
-    var out = [], g = grid.g;
-    for (var y = 0; y < ROWS; y++) {
-      var line = '';
-      for (var x = 0; x < cols; x++) {
-        var c = g[y][x];
-        if (p > 0 && Math.random() < p) c = Math.random() < 0.35 ? ' ' : GL[Math.floor(Math.random() * GL.length)];
-        line += c;
-      }
-      out.push(line);
-    }
-    if (tuned) {
-      var sy = Math.max(0, grid.stop - struct.length - 1), mid = grid.sx + Math.floor(grid.sw / 2) - 1;
-      out[sy] = out[sy].slice(0, mid) + '<*>' + out[sy].slice(mid + 3);
-    }
-    $('scene').textContent = out.join('\n');
-  }
-
-  /* ---------- sound (off by default, visible toggle) ---------- */
-  var ctx = null, soundOn = false, hum = null, humGain = null;
-  function ensureAudio() {
-    if (ctx) return; var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); hum = ctx.createOscillator(); humGain = ctx.createGain();
-    hum.type = 'sawtooth'; hum.frequency.value = 110; humGain.gain.value = 0;
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
-    hum.connect(lp); lp.connect(humGain); humGain.connect(ctx.destination); hum.start();
-  }
-  function beep(f, d, v) {
-    if (!soundOn || !ctx) return;
-    var o = ctx.createOscillator(), gn = ctx.createGain(); o.type = 'square'; o.frequency.value = f;
-    gn.gain.setValueAtTime(v || 0.04, ctx.currentTime); gn.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (d || 0.06));
-    o.connect(gn); gn.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + (d || 0.06));
-  }
-  function setSound(on) {
-    soundOn = on; if (on) { ensureAudio(); if (ctx && ctx.resume) ctx.resume(); }
-    $('mute').setAttribute('aria-pressed', on ? 'true' : 'false');
-    $('mute').textContent = on ? 'Sound: on' : 'Sound: off';
-    updateHum(); if (on) beep(880, 0.08);
-  }
-  function updateHum() {
-    if (!ctx || !humGain) return;
-    var dist = Math.abs(+$('tuner').value - target);
-    humGain.gain.setTargetAtTime(soundOn && !tuned ? 0.025 : 0, ctx.currentTime, 0.05);
-    hum.frequency.setTargetAtTime(90 + (100 - dist) * 3, ctx.currentTime, 0.05);
-  }
-  $('mute').addEventListener('click', function () { setSound(!soundOn); });
-
-  /* ---------- tuner (the hidden interaction) ---------- */
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function noise() { if (tuned) return 0; var d = Math.abs(+$('tuner').value - target); return d <= 2 ? 0 : Math.min(0.34, 0.03 + d / 160); }
-  function meter(final) {
-    var d = Math.abs(+$('tuner').value - target), strength = Math.max(0, 100 - d * 2);
-    var n = Math.round(strength / 20); $('bars').textContent = '[' + '|||||'.slice(0, n) + '.....'.slice(n) + ']';
-    if (final) {
-      $('sig').textContent = tuned ? 'Signal locked. File recovered.' :
-        strength > 85 ? 'Signal ' + strength + '%. Very close!' : strength > 55 ? 'Signal ' + strength + '%. Warmer.' : 'Signal ' + strength + '%. Cold. Keep tuning.';
-    }
-  }
-  function onTune(final) {
-    if (tuned) return;
-    var d = Math.abs(+$('tuner').value - target);
-    meter(final); updateHum();
-    if (d <= 2) { lock(); return; }
-    if (reduce || final) render(noise());
-    if (soundOn && Math.random() < 0.3) beep(200 + (100 - d) * 6, 0.03, 0.02);
-  }
-  $('tuner').addEventListener('input', function () { onTune(false); });
-  $('tuner').addEventListener('change', function () { onTune(true); });
-
-  function getFrags() { try { return JSON.parse(localStorage.getItem('lostos.fragments') || '[]'); } catch (e) { return []; } }
-  function saveFrags(f) { try { localStorage.setItem('lostos.fragments', JSON.stringify(f)); } catch (e) { } }
-  var secretOpen = false;
-  function showFrags() {
-    var f = getFrags(), n = Math.min(3, f.length);
-    $('frag').textContent = 'FRAGMENTS ' + n + '/3 ' + '[' + '###'.slice(0, n) + '...'.slice(n) + ']';
-    if (f.length >= 3) { secretOpen = true; $('secret').hidden = false; document.body.classList.add('gold'); }
-  }
-  function lock() {
-    tuned = true; render(0); meter(true); updateHum();
-    $('foundT').textContent = 'FILE RECOVERED: fragment_' + hex.toLowerCase() + '.dat';
-    $('foundP').textContent = daemon.name.charAt(0).toUpperCase() + daemon.name.slice(1) + ' hands you ' + item + '. Thank you for visiting. To collect more fragments, get lost somewhere else: try another wrong URL, or press "Get lost again".';
-    $('found').hidden = false;
-    var f = getFrags(); if (f.indexOf(fragId) < 0) { f.push(fragId); saveFrags(f); }
-    showFrags();
-    beep(660, 0.1, 0.05); setTimeout(function () { beep(990, 0.18, 0.05); }, 110);
-    say('signal locked: fragment_' + hex.toLowerCase() + '.dat recovered', '');
-  }
-
-  /* ---------- did you mean ---------- */
-  function lev(a, b) {
-    var m = a.length, n = b.length, d = [], i, j;
-    for (i = 0; i <= m; i++) { d[i] = [i]; } for (j = 1; j <= n; j++) d[0][j] = j;
-    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    return d[m][n];
-  }
+/* ================= did you mean ================= */
+function lev(a, b) {
+  var m = a.length, n = b.length, d = [], i, j;
+  for (i = 0; i <= m; i++) d[i] = [i]; for (j = 1; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[m][n];
+}
+(function () {
   var routes = [{ w: 'about', p: 'about/' }, { w: 'home', p: '' }, { w: 'index', p: '' }, { w: 'credits', p: 'about/' }];
-  (function () {
-    var seg = (rel.split('/').filter(Boolean).pop() || '').toLowerCase().replace(/\.html?$/, '');
-    var best = null, bd = 99;
-    routes.forEach(function (r) { var dd = lev(seg, r.w); if (dd < bd) { bd = dd; best = r; } });
-    var box = $('dym'); box.textContent = '';
-    if (seg && best && bd <= Math.max(1, Math.floor(best.w.length / 2))) {
-      box.appendChild(document.createTextNode('Did you mean '));
-      var a = document.createElement('a'); a.href = base + best.p; a.textContent = base + best.p; box.appendChild(a);
-      box.appendChild(document.createTextNode('? That\'s the closest real page.'));
+  var seg = (rel.split('/').filter(Boolean).pop() || '').toLowerCase().replace(/\.html?$/, '');
+  var best = null, bd = 99;
+  routes.forEach(function (r) { var dd = lev(seg, r.w); if (dd < bd) { bd = dd; best = r; } });
+  var box = $('dym'), a; box.textContent = '';
+  if (seg && bd <= Math.max(1, Math.floor(best.w.length / 2))) {
+    box.appendChild(document.createTextNode('Did you mean '));
+    a = document.createElement('a'); a.href = base + best.p; a.textContent = base + best.p; box.appendChild(a);
+    box.appendChild(document.createTextNode('? That\'s the closest real page.'));
+  } else {
+    box.appendChild(document.createTextNode('No real page looks like this one. The real pages are '));
+    a = document.createElement('a'); a.href = base; a.textContent = 'Home'; box.appendChild(a);
+    box.appendChild(document.createTextNode(' and '));
+    a = document.createElement('a'); a.href = base + 'about/'; a.textContent = 'About'; box.appendChild(a);
+    box.appendChild(document.createTextNode('.'));
+  }
+})();
+
+/* ================= seed ================= */
+function hash(s) { var h = 2166136261 >>> 0; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var key = (rel || '404').toLowerCase();
+var seed = hash(key), R = rng(seed);
+var hex = ('0000' + (seed & 0xffff).toString(16).toUpperCase()).slice(-4);
+var pick = function (a) { return a[Math.floor(R() * a.length)]; };
+var PALS = {
+  green:   { fg: '#7dff9b', hi: '#e6ffec', dim: '#1d5a31', deep: '#0b2414', bg: '#020705', acc: '#ffcf5c', bug: '#ff6b6b' },
+  amber:   { fg: '#ffb347', hi: '#fff1dc', dim: '#6a4314', deep: '#2a1806', bg: '#070402', acc: '#7df9ff', bug: '#ff5e9c' },
+  cyan:    { fg: '#6ff3ff', hi: '#e4fdff', dim: '#155560', deep: '#062226', bg: '#020607', acc: '#ff8ae0', bug: '#ffcf5c' },
+  magenta: { fg: '#ff8ae0', hi: '#ffe9f8', dim: '#5c1f4d', deep: '#250b20', bg: '#060206', acc: '#7dff9b', bug: '#ffcf5c' }
+};
+var palName = pick(['green', 'amber', 'cyan', 'magenta']);
+var pal = PALS[palName];
+if (palName !== 'green') document.body.classList.add(palName);
+var sectorName = 'The ' + pick(['Humming', 'Drowned', 'Velvet', 'Forgotten', 'Upside-down', 'Overclocked', 'Sleepy', 'Fractal', 'Rusted', 'Electric', 'Midnight', 'Buffering']) + ' ' +
+  pick(['Archive', 'Dunes', 'Server Farm', 'Cathedral', 'Library', 'Harbor', 'Observatory', 'Junkyard', 'Station', 'Canyon', 'Cache', 'Recycle Bin']);
+$('secTitle').textContent = 'SECTOR 0x' + hex + ': ' + sectorName.toUpperCase();
+$('hudS').textContent = 'SECTOR 0x' + hex + ' · ' + sectorName;
+var labelText = rel ? '/' + (rel.length > 40 ? rel.slice(0, 40) + '…' : rel) : '/';
+$('linkLabel').textContent = labelText;
+
+/* ================= pixel font (3x5) ================= */
+var F = {
+  a:['.#.','#.#','###','#.#','#.#'], b:['##.','#.#','##.','#.#','##.'], c:['.##','#..','#..','#..','.##'], d:['##.','#.#','#.#','#.#','##.'],
+  e:['###','#..','##.','#..','###'], f:['###','#..','##.','#..','#..'], g:['.##','#..','#.#','#.#','.##'], h:['#.#','#.#','###','#.#','#.#'],
+  i:['###','.#.','.#.','.#.','###'], j:['..#','..#','..#','#.#','.#.'], k:['#.#','#.#','##.','#.#','#.#'], l:['#..','#..','#..','#..','###'],
+  m:['#.#','###','###','#.#','#.#'], n:['##.','#.#','#.#','#.#','#.#'], o:['.#.','#.#','#.#','#.#','.#.'], p:['##.','#.#','##.','#..','#..'],
+  q:['.#.','#.#','#.#','##.','.##'], r:['##.','#.#','##.','#.#','#.#'], s:['.##','#..','.#.','..#','##.'], t:['###','.#.','.#.','.#.','.#.'],
+  u:['#.#','#.#','#.#','#.#','###'], v:['#.#','#.#','#.#','#.#','.#.'], w:['#.#','#.#','###','###','#.#'], x:['#.#','#.#','.#.','#.#','#.#'],
+  y:['#.#','#.#','.#.','.#.','.#.'], z:['###','..#','.#.','#..','###'],
+  '0':['###','#.#','#.#','#.#','###'], '1':['.#.','##.','.#.','.#.','###'], '2':['##.','..#','.#.','#..','###'], '3':['##.','..#','.#.','..#','##.'],
+  '4':['#.#','#.#','###','..#','..#'], '5':['###','#..','##.','..#','##.'], '6':['.##','#..','###','#.#','###'], '7':['###','..#','.#.','.#.','.#.'],
+  '8':['###','#.#','###','#.#','###'], '9':['###','#.#','###','..#','##.'], '-':['...','...','###','...','...'], '_':['...','...','...','...','###'],
+  '.':['...','...','...','...','.#.'], '/':['..#','..#','.#.','#..','#..'], '?':['##.','..#','.#.','...','.#.'], ' ':['...','...','...','...','...'],
+  ':':['...','.#.','...','.#.','...'], '!':['.#.','.#.','.#.','...','.#.'], '>':['#..','.#.','..#','.#.','#..']
+};
+function glyph(ch) { return F[ch] || F['?']; }
+
+/* ================= canvases ================= */
+var W = 320, H = 180, T = 8, ROWS = 22, G = 19;
+var view = $('view'), vx = view.getContext('2d');
+var buf = document.createElement('canvas'); buf.width = W; buf.height = H; var bx = buf.getContext('2d');
+var bl1 = document.createElement('canvas'); bl1.width = 160; bl1.height = 90; var b1 = bl1.getContext('2d');
+var bl2 = document.createElement('canvas'); bl2.width = 64; bl2.height = 36; var b2 = bl2.getContext('2d');
+function fit() {
+  var r = view.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+  view.width = Math.max(320, Math.round(r.width * d)); view.height = Math.max(180, Math.round(r.height * d));
+}
+fit(); window.addEventListener('resize', fit);
+function text(str, x, y, s, col, alpha) {
+  bx.fillStyle = col; bx.globalAlpha = alpha == null ? 1 : alpha;
+  for (var i = 0; i < str.length; i++) { var g = glyph(str[i]);
+    for (var r = 0; r < 5; r++) for (var c = 0; c < 3; c++) if (g[r][c] === '#') bx.fillRect(x + (i * 4 + c) * s, y + r * s, s, s); }
+  bx.globalAlpha = 1;
+}
+
+/* ================= level from the URL ================= */
+var levelText = (rel || '404').toLowerCase().replace(/\s+/g, '-').split('').map(function (c) { return F[c] ? c : '?'; }).join('').slice(0, 18);
+if (!levelText) levelText = '404';
+var map, packets, bugs, portal, spawn, secret, totalPk, bgTowers, stars, rain, signs;
+function colOf(ground) { var c = []; for (var y = 0; y < ROWS; y++) c.push(ground && y >= G ? 1 : 0); return c; }
+function build() {
+  var r = rng(seed ^ 0x9e3779b9);
+  map = []; packets = []; bugs = []; signs = [];
+  var add = function (n, ground) { for (var i = 0; i < n; i++) map.push(colOf(ground !== false)); };
+  add(14);
+  for (var y = 0; y < ROWS; y++) map[0][y] = 1;
+  spawn = { x: 4 * T, y: (G - 2) * T };
+  signs.push({ x: 7 * T, y: (G - 9) * T, t: 'run>' });
+  var tops = [];
+  for (var i = 0; i < levelText.length; i++) {
+    var f = r(), x0;
+    if (i > 0) {
+      if (f < 0.26) { add(2 + Math.floor(r() * 2), false); add(2); }
+      else if (f < 0.5) { x0 = map.length; add(8); bugs.push({ x: (x0 + 3) * T, y: G * T - 6, w: 8, h: 6, vx: r() < 0.5 ? -0.45 : 0.45, dead: 0, ph: r() * 9 }); }
+      else if (f < 0.72) { add(1); x0 = map.length; add(6, false); var py = G - 3 - Math.floor(r() * 2);
+        for (var k = 1; k < 5; k++) map[x0 + k][py] = 1; packets.push({ x: (x0 + 3) * T, y: (py - 2) * T + 2, got: false, ph: r() * 6 }); add(1); }
+      else add(3);
+    }
+    var floating = i > 0 && levelText[i] !== ' ' && r() < 0.3;
+    add(floating ? 2 : 1); x0 = map.length; add(3, !floating); add(floating ? 2 : 1);
+    var g = glyph(levelText[i]), top = floating ? G - 8 : G - 5;
+    for (var rr = 0; rr < 5; rr++) for (var c = 0; c < 3; c++) if (g[rr][c] === '#') map[x0 + c][top + rr] = 2;
+    var colTop = top; for (rr = 0; rr < 5; rr++) { if (g[rr][1] === '#' || g[rr][0] === '#' || g[rr][2] === '#') { colTop = top + rr; break; } }
+    if (levelText[i] !== ' ') packets.push({ x: (x0 + 1.5) * T, y: (colTop - 2) * T, got: false, ph: r() * 6 });
+    tops.push({ x: (x0 + 1.5) * T, y: (colTop - 6) * T });
+  }
+  add(6);
+  portal = { x: (map.length + 2) * T, y: G * T };
+  signs.push({ x: (map.length - 3) * T, y: (G - 9) * T, t: 'home>' });
+  add(12);
+  for (y = 0; y < ROWS; y++) map[map.length - 1][y] = 1;
+  var st = tops[Math.floor(r() * tops.length)] || { x: 20 * T, y: 6 * T };
+  secret = { x: st.x, y: Math.max(2 * T, st.y), got: false };
+  totalPk = packets.length;
+  bgTowers = []; var tx = -40;
+  while (tx < map.length * T * 0.4 + W) { var tw = 14 + Math.floor(r() * 22), th = 30 + Math.floor(r() * 80);
+    bgTowers.push({ x: tx, w: tw, h: th, s: Math.floor(r() * 1e6) }); tx += tw + 4 + Math.floor(r() * 18); }
+  stars = []; for (i = 0; i < 70; i++) stars.push({ x: r() * W, y: r() * 110, z: 0.05 + r() * 0.12, b: r() });
+  rain = []; for (i = 0; i < 26; i++) rain.push({ x: r() * W, y: r() * H, v: 0.3 + r() * 0.7, c: r() < 0.5 ? '0' : '1' });
+}
+build();
+
+/* ================= game state ================= */
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var P, cam, shake, glitch, parts, crumbs, regrow, frames, running, started, paused, won, got, input, jumpBuf, trail, flash, deaths;
+function reset() {
+  build();
+  P = { x: spawn.x, y: spawn.y, w: 6, h: 9, vx: 0, vy: 0, ground: false, coyote: 0, jumps: 1, face: 1, sq: 1, cp: { x: spawn.x, y: spawn.y }, gold: false };
+  cam = 0; shake = 0; glitch = 0; parts = []; crumbs = {}; regrow = []; frames = 0; started = false; won = false; got = 0; jumpBuf = 0; trail = []; flash = 0; deaths = 0;
+  hud();
+}
+input = { left: false, right: false, jump: false };
+reset();
+
+/* ================= audio (off by default) ================= */
+var actx = null, soundOn = false, master = null, nextBeat = 0, step = 0;
+var scale = [0, 3, 5, 7, 10, 12, 15, 17];
+var rootHz = 82.4 * Math.pow(2, Math.floor(R() * 5) / 12);
+var melody = []; (function () { var r = rng(seed ^ 0x51ed); for (var i = 0; i < 16; i++) melody.push(r() < 0.62 ? scale[Math.floor(r() * scale.length)] : -1); })();
+function audio() {
+  if (actx) return; var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  actx = new AC(); master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination);
+}
+function tone(f, d, type, v, t0, slideTo) {
+  if (!soundOn || !actx) return; var t = t0 || actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + d);
+  g.gain.setValueAtTime(v || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02);
+}
+function noise(d, v) {
+  if (!soundOn || !actx) return; var n = actx.sampleRate * d, b = actx.createBuffer(1, n, actx.sampleRate), ch = b.getChannelData(0);
+  for (var i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  var s = actx.createBufferSource(), g = actx.createGain(); s.buffer = b; g.gain.value = v || 0.08; s.connect(g); g.connect(master); s.start();
+}
+var sfx = {
+  jump: function () { tone(330, 0.12, 'square', 0.04, 0, 660); },
+  dj: function () { tone(520, 0.14, 'square', 0.04, 0, 1040); },
+  pk: function () { tone(988, 0.07, 'square', 0.04); setTimeout(function () { tone(1319, 0.1, 'square', 0.04); }, 60); },
+  stomp: function () { noise(0.12, 0.12); tone(180, 0.1, 'square', 0.05, 0, 60); },
+  die: function () { tone(440, 0.4, 'sawtooth', 0.05, 0, 55); noise(0.25, 0.06); },
+  crumble: function () { noise(0.08, 0.03); },
+  win: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { setTimeout(function () { tone(f, 0.18, 'square', 0.045); }, i * 90); }); },
+  secret: function () { [784, 988, 1175, 1568].forEach(function (f, i) { setTimeout(function () { tone(f, 0.12, 'triangle', 0.06); }, i * 70); }); }
+};
+function music() {
+  if (!soundOn || !actx || !running || paused || won) return;
+  var spb = 60 / 118 / 2;
+  if (nextBeat < actx.currentTime) nextBeat = actx.currentTime + 0.05;
+  while (nextBeat < actx.currentTime + 0.12) {
+    var s = step % 16, n = melody[s];
+    if (s % 4 === 0) tone(rootHz * (s % 8 === 0 ? 1 : 1.5), spb * 1.6, 'triangle', 0.07, nextBeat);
+    if (n >= 0) tone(rootHz * 4 * Math.pow(2, n / 12), spb * 0.9, 'square', 0.018, nextBeat);
+    if (s % 2 === 1) tone(6000, 0.02, 'square', 0.004, nextBeat);
+    nextBeat += spb; step++;
+  }
+}
+function setSound(on) {
+  soundOn = on; if (on) { audio(); if (actx && actx.resume) actx.resume(); }
+  $('mute').setAttribute('aria-pressed', on ? 'true' : 'false'); $('mute').textContent = on ? 'Sound: on' : 'Sound: off';
+  if (on) tone(880, 0.08, 'square', 0.04);
+}
+$('mute').addEventListener('click', function () { setSound(!soundOn); });
+
+/* ================= helpers ================= */
+function solid(tx, ty) { if (tx < 0 || tx >= map.length) return true; if (ty < 0 || ty >= ROWS) return false; return map[tx][ty] > 0; }
+function wall(tx, ty) { if (tx < 0 || tx >= map.length) return true; if (ty < 0 || ty >= ROWS) return false; return map[tx][ty] === 1; }
+function burst(x, y, n, col, sp, up) {
+  if (reduce) n = Math.ceil(n / 3);
+  for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI * 2, s = (0.3 + Math.random()) * (sp || 1.5);
+    parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (up || 0), l: 25 + Math.random() * 25, c: col, g: 0.08, s: Math.random() < 0.3 ? 2 : 1 }); }
+}
+function moveX(o, dx) {
+  o.x += dx; var t0 = Math.floor(o.y / T), t1 = Math.floor((o.y + o.h - 0.01) / T), tx, ty;
+  if (dx > 0) { tx = Math.floor((o.x + o.w - 0.01) / T); for (ty = t0; ty <= t1; ty++) if (wall(tx, ty)) { o.x = tx * T - o.w; o.vx = 0; return true; } }
+  else if (dx < 0) { tx = Math.floor(o.x / T); for (ty = t0; ty <= t1; ty++) if (wall(tx, ty)) { o.x = (tx + 1) * T; o.vx = 0; return true; } }
+  return false;
+}
+function moveY(o, dy) {
+  var prevBottom = o.y + o.h;
+  o.y += dy; var t0 = Math.floor(o.x / T), t1 = Math.floor((o.x + o.w - 0.01) / T), tx, ty;
+  // Letter tiles (2) are one-way: you land on their tops but pass through from below and the sides.
+  if (dy > 0) { ty = Math.floor((o.y + o.h - 0.01) / T); for (tx = t0; tx <= t1; tx++) if (wall(tx, ty) || (solid(tx, ty) && prevBottom <= ty * T + 0.01)) { o.y = ty * T - o.h; return ty; } }
+  else if (dy < 0) { ty = Math.floor(o.y / T); for (tx = t0; tx <= t1; tx++) if (wall(tx, ty)) { o.y = (ty + 1) * T; o.vy = 0; return -1; } }
+  return null;
+}
+function fmt(fr) { var s = fr / 60, m = Math.floor(s / 60); s = s - m * 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
+function hud() { $('hudP').textContent = 'PACKETS ' + got + '/' + totalPk; $('hudT').textContent = fmt(frames); }
+function bestKey() { return 'deadlink.best.' + hex; }
+function getBest() { try { return +localStorage.getItem(bestKey()) || 0; } catch (e) { return 0; } }
+(function () { var b = getBest(); $('best').textContent = b ? 'Your best on this level: ' + fmt(b) : 'No record on this level yet.'; })();
+
+/* ================= update ================= */
+function die() {
+  if (glitch > 0) return;
+  deaths++; sfx.die(); glitch = 26; shake = reduce ? 0 : 6;
+  burst(P.x + 3, P.y + 4, 30, pal.hi, 2.2);
+  say('Glitched! Respawning at the last checkpoint.');
+}
+function respawn() { P.x = P.cp.x; P.y = P.cp.y; P.vx = 0; P.vy = 0; }
+function update() {
+  // particles always
+  for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += q.g; q.vx *= 0.98; if (--q.l <= 0) parts.splice(i, 1); }
+  for (i = 0; i < rain.length; i++) { rain[i].y += rain[i].v; if (rain[i].y > H) { rain[i].y = -6; rain[i].c = Math.random() < 0.5 ? '0' : '1'; } }
+  if (shake > 0) shake *= 0.85; if (shake < 0.2) shake = 0; if (flash > 0) flash--;
+  if (!running || paused) return;
+  if (glitch > 0) { glitch--; if (glitch === 12) respawn(); return; }
+  if (won) return;
+
+  var L = input.left, Rt = input.right;
+  if (!started && (L || Rt || jumpBuf > 0)) started = true;
+  if (started) frames++;
+  var acc = P.ground ? 0.34 : 0.22;
+  if (L) { P.vx -= acc; P.face = -1; } if (Rt) { P.vx += acc; P.face = 1; }
+  if (!L && !Rt) P.vx *= P.ground ? 0.7 : 0.95;
+  if (P.vx > 1.95) P.vx = 1.95; if (P.vx < -1.95) P.vx = -1.95;
+  if (P.ground) { P.coyote = 6; P.jumps = 1; } else if (P.coyote > 0) P.coyote--;
+  if (jumpBuf > 0) {
+    if (P.coyote > 0) { P.vy = -4.6; P.coyote = 0; jumpBuf = 0; P.sq = 1.35; sfx.jump(); burst(P.x + 3, P.y + P.h, 6, pal.fg, 0.8); }
+    else if (P.jumps > 0) { P.vy = -4.2; P.jumps--; jumpBuf = 0; P.sq = 1.3; sfx.dj();
+      for (var k = 0; k < 14; k++) { var a = k / 14 * Math.PI * 2; parts.push({ x: P.x + 3, y: P.y + P.h, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 0.6, l: 18, c: pal.acc, g: 0, s: 1 }); } }
+    else jumpBuf--;
+  }
+  if (!input.jump && P.vy < -1.4) P.vy += 0.38;
+  P.vy += 0.3; if (P.vy > 5) P.vy = 5;
+  var wasG = P.ground, fallV = P.vy;
+  moveX(P, P.vx);
+  P.ground = false;
+  var hit = moveY(P, P.vy);
+  if (hit !== null && hit >= 0) {
+    P.ground = true; P.vy = 0;
+    if (!wasG) { P.sq = 0.7; if (fallV > 3.2) { shake = reduce ? 0 : 2.5; burst(P.x + 3, P.y + P.h, 8, pal.fg, 0.9, 0.6); } }
+    var t0 = Math.floor(P.x / T), t1 = Math.floor((P.x + P.w - 0.01) / T), perm = true;
+    for (var tx = t0; tx <= t1; tx++) if (map[tx] && map[tx][hit] === 2) { perm = false; var kk = tx + ',' + hit; if (!crumbs[kk]) { crumbs[kk] = { x: tx, y: hit, t: 0 }; } }
+    if (perm && P.x > P.cp.x - 2) { P.cp.x = P.x; P.cp.y = P.y; }
+  }
+  P.sq += (1 - P.sq) * 0.2;
+  if (P.y > ROWS * T + 24) die();
+
+  // crumbling letters
+  for (var kc in crumbs) { var c = crumbs[kc]; c.t++;
+    if (c.t === 1) sfx.crumble();
+    if (c.t >= 34) { map[c.x][c.y] = 0; delete crumbs[kc]; regrow.push({ x: c.x, y: c.y, t: 220 });
+      for (k = 0; k < 6; k++) parts.push({ x: c.x * T + Math.random() * T, y: c.y * T + Math.random() * T, vx: (Math.random() - 0.5) * 0.8, vy: Math.random() * -0.5, l: 50, c: pal.fg, g: 0.15, s: 2 }); } }
+  for (i = regrow.length - 1; i >= 0; i--) { var g = regrow[i]; if (--g.t <= 0) {
+    var ov = P.x < (g.x + 1) * T && P.x + P.w > g.x * T && P.y < (g.y + 1) * T && P.y + P.h > g.y * T;
+    if (!ov) { map[g.x][g.y] = 2; regrow.splice(i, 1); burst(g.x * T + 4, g.y * T + 4, 3, pal.hi, 0.5); } else g.t = 10; } }
+
+  // bugs
+  for (i = 0; i < bugs.length; i++) { var b = bugs[i]; if (b.dead) { b.dead++; continue; }
+    b.ph += 0.2; var ahead = b.vx > 0 ? b.x + b.w + 1 : b.x - 1;
+    if (!solid(Math.floor(ahead / T), Math.floor((b.y + b.h + 1) / T)) || solid(Math.floor(ahead / T), Math.floor(b.y / T))) b.vx = -b.vx;
+    b.x += b.vx;
+    if (P.x < b.x + b.w && P.x + P.w > b.x && P.y < b.y + b.h && P.y + P.h > b.y) {
+      if (P.vy > 0.5 && P.y + P.h - b.y < 6) { b.dead = 1; P.vy = -3.8; P.jumps = 1; sfx.stomp(); shake = reduce ? 0 : 4; burst(b.x + 4, b.y + 3, 18, pal.bug, 1.8); say('Bug stomped.'); }
+      else die();
+    } }
+  // packets
+  for (i = 0; i < packets.length; i++) { var p = packets[i]; if (p.got) continue;
+    if (Math.abs(P.x + 3 - p.x) < 7 && Math.abs(P.y + 4 - p.y) < 8) { p.got = true; got++; sfx.pk(); burst(p.x, p.y, 14, pal.acc, 1.4); flash = 4; say('Data packet ' + got + ' of ' + totalPk + '.'); } }
+  if (!secret.got && Math.abs(P.x + 3 - secret.x) < 8 && Math.abs(P.y + 4 - secret.y) < 9) {
+    secret.got = true; P.gold = true; sfx.secret(); burst(secret.x, secret.y, 40, '#ffd84d', 2.4); flash = 8; say('Secret found: the golden byte.'); }
+  // portal
+  if (Math.abs(P.x + 3 - portal.x) < 9 && P.y + P.h > portal.y - 56 && P.y < portal.y) win();
+
+  trail.push({ x: P.x, y: P.y }); if (trail.length > 7) trail.shift();
+  var target = P.x - W * 0.38 + P.vx * 20;
+  cam += (target - cam) * (reduce ? 0.3 : 0.1);
+  cam = Math.max(0, Math.min(map.length * T - W, cam));
+  if (frames % 6 === 0) hud();
+}
+function win() {
+  won = true; sfx.win(); glitch = 0; shake = reduce ? 0 : 3; burst(portal.x, portal.y - 6, 60, pal.acc, 2.6); hud();
+  var best = getBest(), nb = !best || frames < best; if (nb) { try { localStorage.setItem(bestKey(), frames); } catch (e) { } }
+  $('wTime').textContent = fmt(frames); $('wPk').textContent = got + '/' + totalPk; $('wBest').textContent = fmt(nb ? frames : best);
+  var msg = (nb && best ? 'New record! ' : '') + (got === totalPk ? 'Every packet recovered. ' : '') + (secret.got ? 'You even found the golden byte. ' : 'There is a golden byte hidden up high somewhere. ') + 'Your broken link "' + labelText + '" has been beaten.';
+  $('wMsg').textContent = msg; $('winT').textContent = secret.got ? 'WELCOME HOME, LEGEND' : 'WELCOME HOME';
+  setTimeout(function () { $('ovWin').hidden = false; var a = $('ovWin').querySelector('a'); if (a) a.focus(); }, 650);
+  say('You reached home in ' + fmt(frames) + '.');
+}
+
+/* ================= draw ================= */
+function hashN(n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }
+var t = 0;
+function draw() {
+  t++;
+  var sx = shake ? (Math.random() - 0.5) * shake * 2 : 0, sy = shake ? (Math.random() - 0.5) * shake * 2 : 0;
+  var cx = Math.round(cam + sx), cy = Math.round(sy);
+  var gr = bx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, pal.bg); gr.addColorStop(1, pal.deep);
+  bx.fillStyle = gr; bx.fillRect(0, 0, W, H);
+  // stars
+  for (var i = 0; i < stars.length; i++) { var s = stars[i], x = ((s.x - cam * s.z) % W + W) % W;
+    bx.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t * 0.02 + s.b * 9)); bx.fillStyle = pal.hi; bx.fillRect(x | 0, s.y | 0, 1, 1); }
+  bx.globalAlpha = 1;
+  // giant ghost 404
+  text('404', Math.round(40 - cam * 0.2), 22, 10, pal.dim, 0.35);
+  // server towers (parallax)
+  for (i = 0; i < bgTowers.length; i++) { var tw = bgTowers[i], tx = Math.round(tw.x - cam * 0.35); if (tx > W || tx + tw.w < 0) continue;
+    bx.fillStyle = pal.deep; bx.fillRect(tx, H - 26 - tw.h, tw.w, tw.h + 26);
+    bx.fillStyle = pal.dim; bx.fillRect(tx, H - 26 - tw.h, tw.w, 1);
+    for (var wy = H - 22 - tw.h; wy < H - 30; wy += 5) for (var wx = tx + 2; wx < tx + tw.w - 2; wx += 4) {
+      var on = hashN(tw.s + wx * 31 + wy * 17 + Math.floor(t / 40)) > 0.72; if (on) { bx.fillStyle = hashN(wx + wy) > 0.85 ? pal.acc : pal.fg; bx.globalAlpha = 0.35; bx.fillRect(wx, wy, 2, 2); } }
+    bx.globalAlpha = 1; }
+  // binary rain
+  for (i = 0; i < rain.length; i++) { var rr = rain[i]; text(rr.c, Math.round(((rr.x - cam * 0.6) % W + W) % W), Math.round(rr.y), 1, pal.fg, 0.18); }
+
+  bx.save(); bx.translate(-cx, cy);
+  // signs
+  for (i = 0; i < signs.length; i++) text(signs[i].t, signs[i].x, signs[i].y, 1, pal.fg, 0.7);
+  // tiles
+  var c0 = Math.max(0, Math.floor(cx / T) - 1), c1 = Math.min(map.length - 1, Math.floor((cx + W) / T) + 1);
+  for (var tx2 = c0; tx2 <= c1; tx2++) for (var ty = 0; ty < ROWS; ty++) { var v = map[tx2][ty]; if (!v) continue;
+    var px = tx2 * T, py = ty * T;
+    if (v === 1) {
+      bx.fillStyle = pal.deep; bx.fillRect(px, py, T, T); bx.fillStyle = pal.dim; bx.fillRect(px, py + T - 1, T, 1); bx.fillRect(px + T - 1, py, 1, T);
+      if (!solid(tx2, ty - 1)) { bx.fillStyle = pal.fg; bx.fillRect(px, py, T, 1); bx.globalAlpha = 0.4; bx.fillRect(px, py + 1, T, 1); bx.globalAlpha = 1; }
+      if (((tx2 * 7 + ty * 3) % 5) === 0) { bx.fillStyle = pal.dim; bx.fillRect(px + 3, py + 4, 1, 1); }
     } else {
-      box.appendChild(document.createTextNode('No real page looks like this one. The real pages are '));
-      var h = document.createElement('a'); h.href = base; h.textContent = 'Home'; box.appendChild(h);
-      box.appendChild(document.createTextNode(' and '));
-      var ab = document.createElement('a'); ab.href = base + 'about/'; ab.textContent = 'About'; box.appendChild(ab);
-      box.appendChild(document.createTextNode('.'));
-    }
-  })();
-
-  /* ---------- terminal ---------- */
-  var log = $('log');
-  function say(t, cls) { var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
-  function randomPath() { var s = 'abcdefghijklmnopqrstuvwxyz', o = ''; for (var i = 0; i < 6 + Math.floor(Math.random() * 5); i++) o += s[Math.floor(Math.random() * s.length)]; return o; }
-  function getLostAgain() { location.href = base + 'lost/' + randomPath(); }
-  var cmds = {
-    help: function () { say('home     go to the homepage (also: exit, cd ~)\nback     go back one page\nls       list the real pages on this site\ngoto X   visit /X (it might also be lost)\nlost     teleport to a brand new lost sector\ntune     jump to the signal tuner\nsound    toggle sound on/off\nwhoami   who are you, really\nclear    clear the screen'); },
-    home: function () { say('returning home...'); goHome(); },
-    exit: function () { cmds.home(); },
-    back: function () { say('going back...'); goBack(); },
-    ls: function () { say('index.html   (home)\nabout/       (about + credits)\n' + (rel || '(blank)') + '   <- does not exist. you are here anyway.'); },
-    lost: function () { say('teleporting...'); getLostAgain(); },
-    tune: function () { $('tuner').focus(); say('tuner focused. use arrow keys.'); },
-    sound: function () { setSound(!soundOn); say('sound ' + (soundOn ? 'on' : 'off')); },
-    mute: function () { setSound(false); say('sound off'); },
-    whoami: function () { say('a lovely wanderer, visitor #' + (seed % 9973) + ', currently in sector 0x' + hex); },
-    clear: function () { log.textContent = ''; },
-    date: function () { say(new Date().toString() + '\n(time works normally here. pages do not.)'); },
-    reboot: function () { boot(true); }
-  };
-  function run(line) {
-    var t = line.trim(); if (!t) return;
-    say('lost@sector:~$ ' + t, 'u'); beep(520, 0.03);
-    var parts = t.split(/\s+/), c = parts[0].toLowerCase(), arg = parts.slice(1).join(' ');
-    if (c === 'cd' && (!arg || arg === '~' || arg === '/')) return cmds.home();
-    if (c === 'cd' || c === 'goto' || c === 'open') { if (!arg) return say('usage: goto <page>', 'e'); say('navigating to ' + base + arg.replace(/^\/+/, '') + ' ...'); location.href = base + arg.replace(/^\/+/, ''); return; }
-    if (c === 'echo') return say(arg);
-    if (c === 'sudo') {
-      if (arg === 'home' && secretOpen) { say('ROOT ACCESS GRANTED. rolling out the red carpet...'); document.body.classList.add('gold'); setTimeout(goHome, 900); return; }
-      return say('nice try. even root gets lost here.' + (secretOpen ? '' : ' (collect 3 fragments first)'), 'e');
-    }
-    if (cmds[c]) return cmds[c]();
-    var near = Object.keys(cmds).concat(['goto', 'sudo']).map(function (k) { return [k, lev(c, k)]; }).sort(function (a, b) { return a[1] - b[1]; })[0];
-    say('command not found: ' + c + '. even commands get lost here.' + (near && near[1] <= 2 ? ' did you mean "' + near[0] + '"?' : ' type "help".'), 'e');
+      var cr = crumbs[tx2 + ',' + ty], jx = 0, jy = 0;
+      if (cr) { var q = cr.t / 34; jx = reduce ? 0 : Math.round((Math.random() - 0.5) * 2 * q * 2); jy = reduce ? 0 : Math.round(q * 2); bx.globalAlpha = 1 - q * 0.5; }
+      var pulse = 0.85 + 0.15 * Math.sin(t * 0.05 + tx2 * 0.4);
+      bx.fillStyle = pal.fg; bx.globalAlpha *= pulse; bx.fillRect(px + jx, py + jy, T, T); bx.globalAlpha = cr ? 1 - cr.t / 68 : 1;
+      bx.fillStyle = pal.hi; bx.fillRect(px + jx + 1, py + jy + 1, T - 3, 1); bx.fillRect(px + jx + 1, py + jy + 1, 1, T - 3);
+      bx.fillStyle = pal.dim; bx.fillRect(px + jx, py + jy + T - 1, T, 1); bx.fillRect(px + jx + T - 1, py + jy, 1, T);
+      if (cr && cr.t > 10) { bx.fillStyle = pal.bg; bx.fillRect(px + jx + 3, py + jy + 2, 1, 4); bx.fillRect(px + jx + 4, py + jy + 5, 2, 1); }
+      bx.globalAlpha = 1;
+    } }
+  // packets
+  for (i = 0; i < packets.length; i++) { var p = packets[i]; if (p.got) continue; var bob = Math.sin(t * 0.08 + p.ph) * 2, w = Math.abs(Math.cos(t * 0.06 + p.ph)) * 3 + 0.5;
+    bx.fillStyle = pal.acc; bx.globalAlpha = 0.25; bx.fillRect(p.x - 4, p.y + bob - 4, 8, 8); bx.globalAlpha = 1;
+    bx.beginPath(); bx.moveTo(p.x, p.y + bob - 4); bx.lineTo(p.x + w, p.y + bob); bx.lineTo(p.x, p.y + bob + 4); bx.lineTo(p.x - w, p.y + bob); bx.closePath(); bx.fill();
+    bx.fillStyle = pal.hi; bx.fillRect(Math.round(p.x) - 1, Math.round(p.y + bob) - 2, 1, 1); }
+  // secret
+  if (!secret.got) { var sb = Math.sin(t * 0.1) * 1.5; bx.fillStyle = '#ffd84d'; bx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 0.15);
+    bx.fillRect(secret.x - 2, secret.y - 2 + sb, 4, 4); bx.globalAlpha = 0.2; bx.fillRect(secret.x - 5, secret.y - 5 + sb, 10, 10); bx.globalAlpha = 1; }
+  // bugs
+  for (i = 0; i < bugs.length; i++) { var b = bugs[i]; if (b.dead > 20) continue; var bxp = Math.round(b.x), byp = Math.round(b.y);
+    if (b.dead) { bx.fillStyle = pal.bug; bx.fillRect(bxp, byp + 4, 8, 2); continue; }
+    bx.fillStyle = pal.bug; bx.fillRect(bxp + 1, byp + 1, 6, 4); bx.fillRect(bxp + 2, byp, 4, 1);
+    var lg = Math.floor(b.ph) % 2; bx.fillRect(bxp + (lg ? 0 : 1), byp + 5, 1, 1); bx.fillRect(bxp + (lg ? 4 : 3), byp + 5, 1, 1); bx.fillRect(bxp + (lg ? 7 : 6), byp + 5, 1, 1);
+    bx.fillStyle = pal.bg; var ex = b.vx > 0 ? 5 : 2; bx.fillRect(bxp + ex, byp + 2, 1, 1);
+    bx.fillStyle = pal.bug; bx.fillRect(bxp + (b.vx > 0 ? 7 : 0), byp - 1, 1, 2); }
+  // portal
+  var pxp = portal.x, pyp = portal.y;
+  bx.fillStyle = pal.acc; bx.globalAlpha = 0.18 + 0.1 * Math.sin(t * 0.1); bx.fillRect(pxp - 7, pyp - 18, 14, 20); bx.globalAlpha = 1;
+  bx.strokeStyle = pal.acc; bx.lineWidth = 1; bx.strokeRect(pxp - 6.5, pyp - 17.5, 13, 19);
+  for (i = 0; i < 14; i++) { var an = t * 0.05 + i / 14 * Math.PI * 2; bx.fillStyle = i % 2 ? pal.hi : pal.acc;
+    bx.fillRect(Math.round(pxp + Math.cos(an) * 12), Math.round(pyp - 8 + Math.sin(an) * 14), 1, 1); }
+  text('home', pxp - 8, pyp - 27, 1, pal.acc, 1);
+  // particles
+  for (i = 0; i < parts.length; i++) { var q2 = parts[i]; bx.globalAlpha = Math.min(1, q2.l / 20); bx.fillStyle = q2.c; bx.fillRect(Math.round(q2.x), Math.round(q2.y), q2.s, q2.s); }
+  bx.globalAlpha = 1;
+  // player
+  if (glitch === 0 || glitch < 12 && t % 4 < 2) {
+    var col = P.gold ? '#ffd84d' : pal.hi;
+    if (Math.abs(P.vx) > 1.4 || !P.ground) for (i = 0; i < trail.length; i++) { bx.globalAlpha = i / trail.length * 0.25; bx.fillStyle = pal.fg; bx.fillRect(Math.round(trail[i].x), Math.round(trail[i].y), P.w, P.h); }
+    bx.globalAlpha = 1;
+    var hw = P.w / P.sq, hh = P.h * P.sq, ppx = Math.round(P.x + P.w / 2 - hw / 2), ppy = Math.round(P.y + P.h - hh);
+    if (!reduce && Math.abs(P.vx) > 1.2) { bx.globalAlpha = 0.5; bx.fillStyle = '#ff3355'; bx.fillRect(ppx - 1, ppy, Math.round(hw), Math.round(hh)); bx.fillStyle = '#33e0ff'; bx.fillRect(ppx + 1, ppy, Math.round(hw), Math.round(hh)); bx.globalAlpha = 1; }
+    bx.fillStyle = col; bx.fillRect(ppx, ppy, Math.round(hw), Math.round(hh));
+    bx.fillStyle = pal.bg; var blink = (t % 180) < 6, eyeA = ppx + (P.face > 0 ? 2 : 1);
+    if (!blink) { bx.fillRect(eyeA, ppy + 2, 1, 2); bx.fillRect(eyeA + 2, ppy + 2, 1, 2); }
+    bx.fillStyle = t % 30 < 15 ? pal.acc : col; bx.fillRect(ppx + Math.round(hw / 2), ppy - 2, 1, 2);
   }
-  $('form').addEventListener('submit', function (e) { e.preventDefault(); run($('cmd').value); $('cmd').value = ''; });
+  bx.restore();
+  if (flash) { bx.fillStyle = pal.hi; bx.globalAlpha = flash * 0.03; bx.fillRect(0, 0, W, H); bx.globalAlpha = 1; }
 
-  /* ---------- footer actions ---------- */
-  $('again').addEventListener('click', getLostAgain);
-  $('share').addEventListener('click', function () {
-    var url = location.href, done = function () { $('toast').textContent = 'Link copied. Send someone to sector 0x' + hex + '.'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { $('toast').textContent = url; });
-    else $('toast').textContent = url;
-  });
-
-  /* ---------- boot ---------- */
-  function boot(again) {
-    var lines = [
-      ['LOSTOS v4.04 (c) nobody, somewhere', ''],
-      ['mounting ' + (shown.length > 48 ? shown.slice(0, 48) + '…' : shown) + ' ... ', 'bad', 'NOT FOUND (404)'],
-      ['searching nearby sectors ... ', 'bad', 'none'],
-      ['generating lost sector from your address ... ', 'ok', 'OK'],
-      ['seed 0x' + seed.toString(16).toUpperCase() + ' · tuning target hidden', '']
-    ];
-    var el = $('boot'); el.textContent = '';
-    function line(i) {
-      if (i >= lines.length) return;
-      var L = lines[i], div = document.createElement('div');
-      div.appendChild(document.createTextNode(L[0]));
-      if (L[2]) { var s = document.createElement('span'); s.className = L[1]; s.textContent = L[2]; div.appendChild(s); }
-      el.appendChild(div);
-      if (reduce) line(i + 1); else setTimeout(function () { line(i + 1); }, again ? 90 : 160);
-    }
-    line(0);
+  // ---- compose to screen with cheap bloom ----
+  var VW = view.width, VH = view.height;
+  vx.imageSmoothingEnabled = false; vx.globalCompositeOperation = 'source-over'; vx.globalAlpha = 1;
+  vx.drawImage(buf, 0, 0, VW, VH);
+  b1.imageSmoothingEnabled = true; b1.clearRect(0, 0, 160, 90); b1.drawImage(buf, 0, 0, 160, 90);
+  b2.imageSmoothingEnabled = true; b2.clearRect(0, 0, 64, 36); b2.drawImage(bl1, 0, 0, 64, 36);
+  vx.imageSmoothingEnabled = true; vx.globalCompositeOperation = 'lighter';
+  vx.globalAlpha = 0.32; vx.drawImage(bl1, 0, 0, VW, VH); vx.globalAlpha = 0.38; vx.drawImage(bl2, 0, 0, VW, VH);
+  vx.globalCompositeOperation = 'source-over'; vx.globalAlpha = 1;
+  if (glitch > 0 && !reduce) {
+    for (i = 0; i < 7; i++) { var gy = Math.random() * VH, gh = Math.random() * VH * 0.08 + 4, off = (Math.random() - 0.5) * VW * 0.08;
+      vx.drawImage(view, 0, gy, VW, gh, off, gy, VW, gh); }
+    vx.fillStyle = 'rgba(255,40,80,.08)'; vx.fillRect(0, 0, VW, VH);
   }
+}
 
-  /* ---------- start ---------- */
-  build(); render(noise()); meter(true); showFrags(); boot(false);
-  say('welcome, wanderer. this page is missing, but you are not. type "help".');
-  if (!reduce) { $('crt').classList.add('on'); setInterval(function () { if (!tuned && !document.hidden) render(noise()); }, 130); }
-  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { build(); render(noise()); }, 150); });
+/* ================= loop ================= */
+var last = 0, accT = 0;
+function loop(ts) {
+  if (!last) last = ts; var dt = Math.min(100, ts - last); last = ts; accT += dt;
+  while (accT >= 1000 / 60) { update(); accT -= 1000 / 60; if (jumpBuf > 0 && !running) jumpBuf = 0; }
+  draw(); music();
+  requestAnimationFrame(loop);
+}
+running = false;
+requestAnimationFrame(loop);
+
+/* ================= input ================= */
+function inGame() { var a = document.activeElement; return running && !paused && !won && (!a || a === document.body || a === view || a.id === 'play'); }
+var KL = ['ArrowLeft', 'a', 'A'], KR = ['ArrowRight', 'd', 'D'], KJ = [' ', 'ArrowUp', 'w', 'W', 'z', 'Z', 'k', 'K'];
+document.addEventListener('keydown', function (e) {
+  var k = e.key;
+  if (!running && k === 'Enter' && !$('ovStart').hidden) { e.preventDefault(); start(); return; }
+  if ((k === 'Escape' || k === 'p' || k === 'P') && running && !won) { e.preventDefault(); togglePause(); return; }
+  if ((k === 'm' || k === 'M') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) { setSound(!soundOn); return; }
+  if (!inGame()) return;
+  if (k === 'r' || k === 'R') { reset(); return; }
+  if (KL.indexOf(k) >= 0) { input.left = true; e.preventDefault(); }
+  if (KR.indexOf(k) >= 0) { input.right = true; e.preventDefault(); }
+  if (KJ.indexOf(k) >= 0) { if (!e.repeat) jumpBuf = 8; input.jump = true; e.preventDefault(); }
+});
+document.addEventListener('keyup', function (e) {
+  var k = e.key;
+  if (KL.indexOf(k) >= 0) input.left = false; if (KR.indexOf(k) >= 0) input.right = false; if (KJ.indexOf(k) >= 0) input.jump = false;
+});
+window.addEventListener('blur', function () { input.left = input.right = input.jump = false; if (running && !won && !paused) togglePause(); });
+document.addEventListener('visibilitychange', function () { if (document.hidden && running && !won && !paused) togglePause(); });
+
+// touch pad
+var touch = ('ontouchstart' in window) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+if (touch) { $('play').innerHTML = '&#9654; PLAY'; $('pad').classList.add('on'); $('ctrlHint').textContent = 'Use the buttons under the screen. Tap JUMP again mid-air to double-jump.'; }
+document.querySelectorAll('#pad button').forEach(function (btn) {
+  var k = btn.getAttribute('data-k');
+  var down = function (e) { e.preventDefault(); btn.classList.add('down'); if (!running && !$('ovStart').hidden) { start(); } if (k === 'jump') { jumpBuf = 8; input.jump = true; } else input[k] = true; };
+  var up = function (e) { e.preventDefault(); btn.classList.remove('down'); input[k] = false; };
+  btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
+});
+
+/* ================= flow ================= */
+function start() {
+  $('ovStart').hidden = true; running = true; paused = false;
+  if (!reduce) { var sc = $('screen'); sc.classList.remove('poweron'); void sc.offsetWidth; sc.classList.add('poweron'); }
+  view.setAttribute('tabindex', '-1'); view.focus({ preventScroll: true });
+  if (window.innerWidth < 640) $('screen').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  say('Level started. Run right. Reach the home portal.');
+}
+function togglePause() {
+  paused = !paused; $('ovPause').hidden = !paused; input.left = input.right = input.jump = false;
+  if (paused) $('resume').focus(); else view.focus({ preventScroll: true });
+}
+function randomPath() { var s = 'abcdefghijklmnopqrstuvwxyz', o = '', n = 5 + Math.floor(Math.random() * 6); for (var i = 0; i < n; i++) o += s[Math.floor(Math.random() * 26)]; return o; }
+function getLost() { location.href = base + randomPath(); }
+function share() {
+  var b = getBest(), url = location.href, msg = (b ? 'I beat this broken link in ' + fmt(b) + '. Can you? ' : 'Can you beat this broken link? ') + url;
+  var done = function () { $('toast').textContent = 'Copied: ' + msg; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done, function () { $('toast').textContent = msg; }); else $('toast').textContent = msg;
+}
+$('play').addEventListener('click', start);
+$('resume').addEventListener('click', togglePause);
+$('restart').addEventListener('click', function () { reset(); togglePause(); });
+$('again2').addEventListener('click', function () { $('ovWin').hidden = true; reset(); view.focus({ preventScroll: true }); });
+$('lost').addEventListener('click', getLost); $('lost2').addEventListener('click', getLost);
+$('share').addEventListener('click', share); $('share2').addEventListener('click', share);
+if (reduce) $('rmNote').hidden = false;
+if (/[?&]debug\b/.test(location.search)) window.__dl = { dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got }; }, input: input, jump: function () { jumpBuf = 8; } };
 })();
 </script>
 </body>
