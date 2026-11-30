@@ -116,10 +116,36 @@
     #ovWin,#ovPause,#ovArcade,#ovArcEnd,#ovBreach,#ovFinale,#ovScene,#ovTwist{position:fixed;z-index:50;background:rgba(0,0,0,.92)}
     #ovWin .row,#ovPause .row,#ovArcade .row,#ovArcEnd .row,#ovBreach .row,#ovFinale .row,#ovScene .row,#ovTwist .row{flex-direction:column;width:100%;max-width:320px}
   }
+  #intro{position:fixed;inset:0;z-index:60;background:#fff;color:#222;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-shadow:none;overflow:hidden;transition:background .6s}
+  #intro .iwrap{text-align:center;max-width:540px;padding:20px}
+  #i404{font-size:clamp(56px,16vw,96px);margin:0;font-weight:800;color:#222;letter-spacing:.04em}
+  #i404 span{display:inline-block}
+  #intro p{color:#555;margin:6px 0;font-size:16px}
+  #intro .ihome{display:inline-flex;align-items:center;margin-top:14px;padding:10px 20px;background:#1a73e8;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;min-height:44px}
+  #intro .ihome:focus-visible,#intro .iskip:focus-visible{outline:3px solid #1a73e8;outline-offset:3px}
+  #intro .isay{font-family:var(--mono);color:#c0002a;min-height:6.5em;margin-top:20px;text-align:left;font-size:clamp(13px,2.6vw,16px)}
+  #intro .iskip{position:absolute;top:12px;right:12px;font:inherit;font-size:14px;padding:8px 14px;min-height:44px;background:#f1f1f1;border:1px solid #ccc;border-radius:6px;color:#333;cursor:pointer}
+  #iZero.drop{animation:zdrop 1.4s cubic-bezier(.5,0,.75,.4) forwards}
+  @keyframes zdrop{0%{transform:none}25%{transform:rotate(28deg)}35%{transform:rotate(22deg)}100%{transform:translate(34vw,70vh) rotate(560deg)}}
+  #intro.flick .iwrap{animation:flk 1.7s infinite}
+  @keyframes flk{0%,46%,54%,100%{opacity:1}50%{opacity:.55}}
+  #intro.dark{background:#000}
+  #intro .ihome.glued{box-shadow:0 0 0 3px #ffcf5c,0 0 18px #ffcf5c;animation:wob .35s 4}
+  @keyframes wob{0%,100%{transform:none}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="intro" role="dialog" aria-label="Page not found">
+  <div class="iwrap" id="iwrap">
+    <h1 class="ib" id="i404" aria-label="404"><span>4</span><span id="iZero">0</span><span>4</span></h1>
+    <p class="ib">Page not found.</p>
+    <p class="ib isub">The page you are looking for doesn't exist or has been moved.</p>
+    <a class="ihome" data-home href="/lost-sector-404/">Return home</a>
+    <div class="isay" id="isay"></div>
+  </div>
+  <button class="iskip" id="iskip" type="button">Skip intro</button>
+</div>
 <div class="wrap">
   <header class="bar">
     <div class="brand">LOSTOS <b>v4.04</b></div>
@@ -984,6 +1010,56 @@ function arcadeDraw() {
   bx.globalAlpha = 1; bx.restore();
   if (flash) { bx.fillStyle = pal.hi; bx.globalAlpha = flash * 0.03; bx.fillRect(0, 0, W, H); bx.globalAlpha = 1; }
 }
+/* ================= intro: the page that fell apart ================= */
+var introOn = false, introTimers = [];
+function runIntro() {
+  var seen = false; try { seen = sessionStorage.getItem('lostos.intro') === '1'; sessionStorage.setItem('lostos.intro', '1'); } catch (e) { }
+  if (seen || shardCount() >= 3 || /[?&]nointro\b/.test(location.search)) { var el = $('intro'); if (el) el.remove(); startBreach(); return; }
+  introOn = true; document.documentElement.style.overflow = 'hidden'; document.title = '404 Not Found';
+  var k = reduce ? 0.2 : 1, now = new Date();
+  var tm = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  var lines = ['you typed ' + labelText + ' at ' + tm + '.', 'nobody types that on purpose.',
+    touch ? 'and on a phone, too. bold.' : 'and with a real keyboard, too. bold.', 'let me show you what happens to lost pages.'];
+  function at(ms, fn) { introTimers.push(setTimeout(function () { if (introOn) fn(); }, ms * k)); }
+  at(2600, function () { $('iZero').classList.add('drop'); document.title = '4  4 Not Found'; tone(220, 0.25, 'triangle', 0.05, 0, 80); });
+  at(4000, function () { $('intro').classList.add('flick'); });
+  at(4400, function () { typeLines(lines, function () {
+    $('intro').querySelector('.ihome').classList.add('glued');
+    typeLines(["i can't touch that one. they made me keep it."], function () {
+      document.title = '⚠ something is wrong'; collapse(function () { at(500, endIntro); });
+    });
+  }); });
+}
+function typeLines(lines, cb) {
+  var box = $('isay'), li = 0;
+  (function nextL() {
+    if (!introOn) return; if (li >= lines.length) return cb();
+    var d = document.createElement('div'); box.appendChild(d); var str = lines[li++], ci = 0; say(str);
+    (function ty() { if (!introOn) return; d.textContent = '> ' + str.slice(0, ++ci); if (ci % 3 === 0) tone(800 + Math.random() * 200, 0.02, 'square', 0.01);
+      if (ci < str.length) setTimeout(ty, reduce ? 0 : 32); else setTimeout(nextL, reduce ? 120 : 650); })();
+  })();
+}
+function collapse(done) {
+  var els = [].slice.call(document.querySelectorAll('#intro .ib'));
+  if (reduce) { els.forEach(function (e) { e.style.opacity = '0'; }); return done(); }
+  var H2 = window.innerHeight;
+  var bodies = els.map(function (e) { var r = e.getBoundingClientRect();
+    e.style.position = 'fixed'; e.style.left = r.left + 'px'; e.style.top = r.top + 'px'; e.style.width = r.width + 'px'; e.style.margin = '0';
+    return { e: e, top: r.top, y: r.top, h: r.height, vy: -2 - Math.random() * 3, x: 0, vx: (Math.random() - 0.5) * 4, rot: 0, vr: (Math.random() - 0.5) * 8 }; });
+  noise(0.4, 0.08); var t0 = performance.now();
+  (function f(nw) { if (!introOn) return;
+    bodies.forEach(function (b) { b.vy += 0.9; b.y += b.vy; b.x += b.vx; b.rot += b.vr; var floor = H2 - b.h - 8;
+      if (b.y > floor) { b.y = floor; b.vy *= -0.32; b.vr *= 0.5; b.vx *= 0.6; if (Math.abs(b.vy) < 1.5) b.vy = 0; }
+      b.e.style.transform = 'translate(' + b.x + 'px,' + (b.y - b.top) + 'px) rotate(' + b.rot + 'deg)'; });
+    if (nw - t0 < 1700) requestAnimationFrame(f); else done(); })(t0);
+}
+function endIntro() {
+  if (!introOn) return; introOn = false; introTimers.forEach(clearTimeout);
+  var el = $('intro'); el.classList.add('dark');
+  setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); document.documentElement.style.overflow = ''; startBreach(); }, reduce ? 0 : 450);
+}
+$('iskip').addEventListener('click', endIntro);
+
 /* ================= story: the 404 virus ================= */
 var SHARDS = [{ id: 'run', file: 'photos.zip' }, { id: 'breakout', file: 'homework.docx' }, { id: 'typo', file: 'passwords.txt' }];
 var memStory = {}, finaleSeen = false;
@@ -1268,6 +1344,7 @@ function inGame() { var a = document.activeElement; return running && !paused &&
 var KL = ['ArrowLeft', 'a', 'A'], KR = ['ArrowRight', 'd', 'D'], KJ = [' ', 'ArrowUp', 'w', 'W', 'k', 'K'], KZ = ['z', 'Z', 'Shift'];
 document.addEventListener('keydown', function (e) {
   var k = e.key;
+  if (introOn) { var aeI = document.activeElement; if ((k === 'Escape' || k === 'Enter') && !(aeI && (aeI.tagName === 'A' || aeI.tagName === 'BUTTON'))) { e.preventDefault(); endIntro(); } return; }
   if (!$('ovBreach').hidden) { var aeB = document.activeElement; if ((k === 'Enter' || k === ' ') && !(aeB && aeB.tagName === 'A')) { e.preventDefault(); closeBreach(); } return; }
   if (mode === 'bow') {
     var typingB = document.activeElement && document.activeElement.tagName === 'INPUT';
@@ -1355,8 +1432,8 @@ $('lost').addEventListener('click', getLost); $('lost2').addEventListener('click
 $('share').addEventListener('click', share); $('share2').addEventListener('click', share);
 if (reduce) $('rmNote').hidden = false;
 openBow();
-startBreach();
 glitchSetup(); updateInfection();
+runIntro();
 $('wordForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var w = $('word').value.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9_.-]/g, '').slice(0, 18);
@@ -1376,7 +1453,7 @@ $('card').addEventListener('click', function () {
   try { a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('toast').textContent = 'Postcard saved.'; }
   catch (err) { $('toast').textContent = 'Could not save the postcard in this browser.'; }
 });
-if (/[?&]debug\b/.test(location.search)) window.__dl = { core: function () { return arc && arc.core ? { hp: arc.core.hp, dead: arc.core.dead, x: arc.core.x, y: arc.core.y } : null; }, coreHit: function () { coreHit(arc); }, story: function () { return { n: shardCount(), s: story(), breach: !$('ovBreach').hidden, finale: !$('ovFinale').hidden }; }, bow: function () { return arc && arc.k === 'bow' ? { ang: arc.ang, picked: arc.picked && arc.picked.id, shots: arc.shots, targets: arc.targets.map(function (q) { var p = tpos(q); return { id: q.id, x: p.x, y: p.y, r: q.r }; }) } : null; }, aim: function (v) { arc.ang = v; }, shoot: function () { arc.cool = 0; shoot(arc); }, arc: function () { return arc && { k: arc.k, over: arc.over, score: arc.score, lives: arc.lives, left: arc.left, words: arc.words && arc.words.map(function (w) { return w.ans; }), ball: arc.ball, pad: arc.pad }; }, mode: function () { return mode; }, dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
+if (/[?&]debug\b/.test(location.search)) window.__dl = { intro: function () { return introOn; }, core: function () { return arc && arc.core ? { hp: arc.core.hp, dead: arc.core.dead, x: arc.core.x, y: arc.core.y } : null; }, coreHit: function () { coreHit(arc); }, story: function () { return { n: shardCount(), s: story(), breach: !$('ovBreach').hidden, finale: !$('ovFinale').hidden }; }, bow: function () { return arc && arc.k === 'bow' ? { ang: arc.ang, picked: arc.picked && arc.picked.id, shots: arc.shots, targets: arc.targets.map(function (q) { var p = tpos(q); return { id: q.id, x: p.x, y: p.y, r: q.r }; }) } : null; }, aim: function (v) { arc.ang = v; }, shoot: function () { arc.cool = 0; shoot(arc); }, arc: function () { return arc && { k: arc.k, over: arc.over, score: arc.score, lives: arc.lives, left: arc.left, words: arc.words && arc.words.map(function (w) { return w.ans; }), ball: arc.ball, pad: arc.pad }; }, mode: function () { return mode; }, dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
 })();
 </script>
 </body>
