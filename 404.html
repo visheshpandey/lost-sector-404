@@ -79,6 +79,12 @@
   @keyframes fl{0%{opacity:0}12%{opacity:.75}100%{opacity:0}}
   .screen.shake{animation:sh .45s 1}
   @keyframes sh{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
+  #ovFinale{overflow:auto;justify-content:flex-start;padding-top:18px}
+  .fview{max-width:46em;width:100%;border:2px solid var(--fg);background:rgba(0,0,0,.6);padding:10px;text-align:left}
+  .fview[hidden]{display:none}
+  .fview pre{margin:0;white-space:pre-wrap;font:inherit;font-size:clamp(11px,1.9vw,14px);color:var(--hi)}
+  .fview img[hidden]{display:none}
+  .fview img{display:block;width:100%;image-rendering:pixelated;border:1px solid var(--dim);margin-bottom:6px}
   .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
   .pick[hidden]{display:none}
   .pick span{font-weight:700;color:var(--hi)}
@@ -141,6 +147,12 @@
       <div class="ov" id="ovFinale" hidden aria-live="polite">
         <h2>DATA RESTORED</h2>
         <p id="finP"></p>
+        <div class="row files" role="group" aria-label="Your restored files">
+          <button class="btn ghost" type="button" data-file="photos">&#128193; photos.zip</button>
+          <button class="btn ghost" type="button" data-file="homework">&#128196; homework.docx</button>
+          <button class="btn ghost" type="button" data-file="passwords">&#128273; passwords.txt</button>
+        </div>
+        <div class="fview" id="fview" hidden><img id="fimg" alt="" hidden><pre id="ftext"></pre></div>
         <div class="row">
           <a class="btn big" data-home href="/lost-sector-404/">Go home, safely</a>
           <button class="btn ghost big" id="finKeep" type="button">Keep playing</button>
@@ -577,7 +589,7 @@ function update() {
         burst(P.x + 3, boss.y, 26, pal.bug, 2.2, 1);
         if (boss.hp <= 0) { boss.dead = true; boss.gone = 1; sfx.bossDie(); shake = reduce ? 0 : 10; flash = 10;
           burst(boss.x + boss.w / 2, boss.y + boss.h / 2, 90, pal.bug, 3); burst(boss.x + boss.w / 2, boss.y + boss.h / 2, 50, pal.acc, 2.5);
-          say('The 404 Monster is defeated. The HOME portal is open.'); }
+          say('The 404 Monster is defeated. The virus says: you only deleted my body. The HOME portal is open.'); }
         else say('Hit! The 404 Monster has ' + boss.hp + ' hits left.');
       } else if (!P.inv && !boss.inv) die();
     }
@@ -684,6 +696,13 @@ function draw() {
     text('404', bxx + 5, byy + 9, 1, pal.bg, 1);
     bx.fillStyle = pal.bg; bx.fillRect(bxx + 4, byy + 15, boss.w - 8, 1);
     bx.fillStyle = pal.hi; for (var tt = 0; tt < 5; tt++) bx.fillRect(bxx + 5 + tt * 3, byy + 15, 1, 1);
+  }
+  if (boss && boss.dead && boss.gone > 2 && boss.gone < 260) {
+    var bl = boss.gone < 130 ? 'virus: you only deleted my body...' : 'virus: my files are still locked. ha.';
+    if (shardCount() >= 3 || (story().breakout && story().typo)) bl = boss.gone < 130 ? 'virus: no... my last file...' : 'virus: system... restored...';
+    var blx = Math.round(boss.x + boss.w / 2 - bl.length * 2);
+    bx.fillStyle = 'rgba(40,0,10,.75)'; bx.fillRect(blx - 3, Math.round(boss.y) - 22, bl.length * 4 + 6, 11);
+    text(bl, blx, Math.round(boss.y) - 19, 1, t % 8 < 6 ? '#ff8098' : pal.hi, 1);
   }
   // portal
   var pxp = portal.x, pyp = portal.y;
@@ -936,11 +955,13 @@ function arcadeDraw() {
 var SHARDS = [{ id: 'run', file: 'photos.zip' }, { id: 'breakout', file: 'homework.docx' }, { id: 'typo', file: 'passwords.txt' }];
 var memStory = {}, finaleSeen = false;
 function story() { try { var v = JSON.parse(localStorage.getItem('lostos.story') || 'null'); if (v) return v; } catch (e) { } return memStory; }
-function markShard(id) { var st = story(); if (st[id]) return false; st[id] = Date.now(); memStory = st; try { localStorage.setItem('lostos.story', JSON.stringify(st)); } catch (e) { } return true; }
+function markShard(id) { var st = story(); if (st[id]) return false; st[id] = Date.now(); memStory = st; try { localStorage.setItem('lostos.story', JSON.stringify(st)); } catch (e) { } setTitle(); return true; }
+function setTitle() { var n = shardCount(); document.title = n >= 3 ? '\u2713 Files restored \u00b7 LOSTOS' : '\u26a0 404 virus detected (' + n + '/3 files) \u00b7 LOSTOS'; }
 function shardCount() { var st = story(); return SHARDS.filter(function (x) { return st[x.id]; }).length; }
 function shardFile(id) { for (var i = 0; i < SHARDS.length; i++) if (SHARDS[i].id === id) return SHARDS[i].file; return ''; }
 function shardLine(id) { var n = shardCount(); return 'Recovered ' + shardFile(id) + ' (' + n + '/3 files).' + (n < 3 ? ' Win the other recovery games to restore the rest.' : ' All files restored!'); }
 function startBreach() {
+  setTitle();
   if (shardCount() >= 3) return;
   var log = $('breachLog'), lines = [
     '',
@@ -964,8 +985,20 @@ function startBreach() {
   say('Security breach! This is a game. The 404 virus locked three pretend files. Win all three recovery games to restore them, or use Home to leave.');
 }
 function closeBreach() { $('ovBreach').hidden = true; view.focus({ preventScroll: true }); say('Recovery started. Shoot a target to pick a recovery game.'); }
+function openFile(k) {
+  var v = $('fview'), img = $('fimg'), tx = $('ftext'); v.hidden = false; img.hidden = true;
+  if (k === 'photos') {
+    try { img.src = buf.toDataURL('image/png'); img.alt = 'A pixel snapshot of the moment you restored your files'; img.hidden = false; } catch (e) { }
+    tx.textContent = 'photos.zip > IMG_404.png\nA snapshot from the moment you beat the 404 virus, taken in sector 0x' + hex + '.';
+  } else if (k === 'homework') {
+    tx.textContent = 'homework.docx > REPORT CARD\n\nStudent: you\nSubject: Getting Lost (advanced)\nGrade: A+\n\nRemarks:\n- Typed "' + labelText + '" with total confidence.\n- Defeated the 404 Monster and the 404 virus.\n- Repaired broken links faster than most browsers.\n- Would get lost again.';
+  } else {
+    tx.textContent = 'passwords.txt\n\npassword123      (please, no)\nhunter2          (classic)\nqwerty404        (getting warmer)\ncorrect-horse-battery-staple\n\nPS: none of these are yours. Use a password manager and a different password for every site.';
+  }
+  sfx.pk(); say('Opened ' + k + '.');
+}
 function showFinale() {
-  finaleSeen = true; hideOv();
+  finaleSeen = true; hideOv(); $('fview').hidden = true; setTitle();
   $('finP').textContent = 'The 404 virus has been deleted. photos.zip, homework.docx and passwords.txt are safe again. You beat the 404 Monster, smashed your broken link into pieces and fixed the typos. Thanks for getting lost with us.';
   $('ovFinale').hidden = false; flash = 10; sfx.win(); burst(W / 2, H / 2, 80, pal.acc, 3); var a = $('ovFinale').querySelector('a'); if (a) a.focus({ preventScroll: true });
 }
@@ -1036,7 +1069,21 @@ function bowDraw(a) {
   text(levelText.slice(0, 14), 74, 160, 2, pal.dim, 0.9);
   var sc3 = shardCount(), stS = story();
   text(sc3 >= 3 ? 'all files restored' : 'files recovered ' + sc3 + '/3', 74, 16, 1, sc3 >= 3 ? pal.acc : '#ff4d6d', 1);
-  for (var si = 0; si < 3; si++) { bx.fillStyle = stS[SHARDS[si].id] ? pal.acc : '#5a1020'; bx.fillRect(74 + 74 + si * 9, 16, 7, 5); }
+  for (var si = 0; si < 3; si++) { bx.fillStyle = stS[SHARDS[si].id] ? pal.acc : '#5a1020'; bx.fillRect(74 + 82 + si * 9, 16, 7, 5); }
+  var VL = [
+    ['your files are mine now.', 'you will never get them back.', 'nice bow. totally useless.', 'i love broken links.'],
+    ['lucky shot. that was one file.', 'two more. you will fail.', 'i still have the best ones.'],
+    ['no... not again!', 'stop! leave my last file!', 'this is not funny anymore.'],
+    ['...fine. you win.', 'i will be back. in a typo.']
+  ][Math.min(3, sc3)];
+  var vline = 'virus: ' + VL[Math.floor(t / 240) % VL.length];
+  var vy = 38, vw = vline.length * 4 + 6, vg = !reduce && (t % 240) < 6;
+  bx.fillStyle = 'rgba(40,0,10,.75)'; bx.fillRect(70 + (vg ? 2 : 0), vy - 3, vw, 11);
+  bx.fillStyle = '#ff4d6d'; bx.fillRect(70, vy - 3, 2, 11);
+  text(vline, 74 + (vg ? 2 : 0), vy, 1, sc3 >= 3 ? pal.dim : '#ff8098', 1);
+  if (sc3 < 3) { var fx = 74, fy = 52; bx.fillStyle = '#ff4d6d'; bx.globalAlpha = 0.85 + 0.15 * Math.sin(t * 0.2);
+    bx.fillRect(fx, fy, 13, 9); bx.fillStyle = pal.bg; bx.fillRect(fx + 2, fy + 2, 3, 2); bx.fillRect(fx + 8, fy + 2, 3, 2);
+    for (var vt = 0; vt < 4; vt++) bx.fillRect(fx + 2 + vt * 3, fy + 6, 2, 2); bx.globalAlpha = 1; }
   text(touch ? 'drag to aim + let go to shoot' : 'aim + click  /  arrows + space', 74, 26, 1, pal.fg, 0.75);
   // targets
   for (i = 0; i < a.targets.length; i++) { var tg = a.targets[i], p = tpos(tg), sel = a.picked === tg, rr = tg.r * (sel ? 1 + (42 - a.pickT) / 30 : 1);
@@ -1092,6 +1139,7 @@ view.addEventListener('pointerup', function (e) { if (mode === 'bow' && arc) { b
 document.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { launch(b.getAttribute('data-pick')); }); });
 $('pMenu').addEventListener('click', openBow);
 $('bStart').addEventListener('click', closeBreach);
+document.querySelectorAll('[data-file]').forEach(function (b) { b.addEventListener('click', function () { openFile(b.getAttribute('data-file')); }); });
 $('finKeep').addEventListener('click', function () { $('ovFinale').hidden = true; view.focus({ preventScroll: true }); });
 $('finReplay').addEventListener('click', function () { memStory = {}; try { localStorage.removeItem('lostos.story'); } catch (e) { } finaleSeen = false; $('ovFinale').hidden = true; startBreach(); });
 view.addEventListener('pointermove', function (e) { if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; } });
