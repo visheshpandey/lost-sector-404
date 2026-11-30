@@ -85,6 +85,20 @@
   .fview pre{margin:0;white-space:pre-wrap;font:inherit;font-size:clamp(11px,1.9vw,14px);color:var(--hi)}
   .fview img[hidden]{display:none}
   .fview img{display:block;width:100%;image-rendering:pixelated;border:1px solid var(--dim);margin-bottom:6px}
+  .vchat{margin-top:10px;border:1px solid #ff4d6d;background:rgba(40,0,10,.6);padding:8px 10px;font-size:13px;color:#ffc2cd;min-height:2.4em;max-height:8.5em;overflow:auto;text-shadow:0 0 6px rgba(255,77,109,.5)}
+  .vchat:empty{display:none}
+  .vchat b{color:#ff4d6d}
+  .vchat .calm{color:var(--hi)} .vchat .calm b{color:var(--fg)}
+  .scfile{font-size:clamp(16px,3.6vw,26px);color:var(--acc);margin:0}
+  .pbar{width:min(320px,80%);height:10px;border:1px solid var(--fg)}
+  .pbar i{display:block;height:100%;width:0;background:var(--fg);box-shadow:0 0 10px var(--glow);transition:width .9s ease}
+  .twist{font-size:clamp(16px,3.6vw,28px);color:#ffc2cd;line-height:1.4}
+  .twist b{color:#fff}
+  body[data-infect]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,20,60,var(--inf,0)));transition:opacity 1s}
+  body[data-infect="4"]{--inf:.38} body[data-infect="3"]{--inf:.27} body[data-infect="2"]{--inf:.18} body[data-infect="1"]{--inf:.12} body[data-infect="0"]{--inf:0}
+  body[data-infect]:not([data-infect="0"]) .stage{box-shadow:0 0 0 2px #5a1020,0 0 44px rgba(255,40,70,.5)}
+  body[data-infect]:not([data-infect="0"]) .bar{border-bottom-color:#ff4d6d}
+  body[data-infect]:not([data-infect="0"]) h1{color:#ff8098;text-shadow:0 0 8px rgba(255,77,109,.6)}
   .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
   .pick[hidden]{display:none}
   .pick span{font-weight:700;color:var(--hi)}
@@ -99,8 +113,8 @@
   .word input:focus{outline:none;border-bottom-color:var(--hi)}
   @media (max-width:640px){
     #ovStart p{display:none} #ovStart h2{font-size:15px}
-    #ovWin,#ovPause,#ovArcade,#ovArcEnd,#ovBreach,#ovFinale{position:fixed;z-index:50;background:rgba(0,0,0,.92)}
-    #ovWin .row,#ovPause .row,#ovArcade .row,#ovArcEnd .row,#ovBreach .row,#ovFinale .row{flex-direction:column;width:100%;max-width:320px}
+    #ovWin,#ovPause,#ovArcade,#ovArcEnd,#ovBreach,#ovFinale,#ovScene,#ovTwist{position:fixed;z-index:50;background:rgba(0,0,0,.92)}
+    #ovWin .row,#ovPause .row,#ovArcade .row,#ovArcEnd .row,#ovBreach .row,#ovFinale .row,#ovScene .row,#ovTwist .row{flex-direction:column;width:100%;max-width:320px}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -143,6 +157,23 @@
           <a class="btn ghost big" data-home href="/lost-sector-404/">Skip, take me home</a>
         </div>
         <p class="small">This is a game. Nothing on your device was touched.</p>
+      </div>
+      <div class="ov" id="ovScene" hidden aria-live="polite">
+        <h2 id="scT">FILE RECOVERED</h2>
+        <p class="scfile" id="scF"></p>
+        <div class="pbar" aria-hidden="true"><i id="scBar"></i></div>
+        <p id="scL"></p>
+        <div class="row">
+          <button class="btn big" id="scNext" type="button">Next file &rarr;</button>
+          <button class="btn ghost big" id="scStats" type="button">See stats</button>
+          <a class="btn ghost big" data-home href="/lost-sector-404/">Go home</a>
+        </div>
+      </div>
+      <div class="ov breach" id="ovTwist" hidden aria-live="polite">
+        <h2 class="red">404</h2>
+        <p class="twist">the page you were looking for...<br><b>was me.</b></p>
+        <p class="small">i got lost too. nobody came looking. please, give me a way home.</p>
+        <div class="row"><button class="btn big" id="twRestore" type="button">Restore it</button></div>
       </div>
       <div class="ov" id="ovFinale" hidden aria-live="polite">
         <h2>DATA RESTORED</h2>
@@ -198,6 +229,7 @@
         </div>
       </div>
     </div>
+    <div class="vchat" id="vchat" aria-hidden="true"></div>
     <div class="pick" id="pickRow">
       <span>Or choose:</span>
       <button class="btn" type="button" data-pick="run">&#9654; Dead Link Run</button>
@@ -614,9 +646,9 @@ function win() {
   var best = getBest(), nb = !best || frames < best; if (nb) { try { localStorage.setItem(bestKey(), frames); localStorage.setItem('deadlink.ghost.' + hex + (chase ? '.chase' : ''), JSON.stringify(rec)); } catch (e) { } }
   $('wTime').textContent = fmt(frames); $('wPk').textContent = got + '/' + totalPk; $('wBest').textContent = fmt(nb ? frames : best);
   var msg = (nb && best ? 'New record! ' : '') + (got === totalPk ? 'Every packet recovered. ' : '') + 'You beat the 404 Monster. ' + (chase ? 'And outran the deletion wave. ' : '') + (nb && best ? 'Your new ghost is saved. Race it next time. ' : '') + (secret.got ? 'You even found the golden byte. ' : 'There is a golden byte hidden up high somewhere. ') + 'Your broken link "' + labelText + '" has been beaten.';
-  markShard('run'); msg = shardLine('run') + ' ' + msg;
+  var newRec = markShard('run'); msg = shardLine('run') + ' ' + msg;
   $('wMsg').textContent = msg; $('winT').textContent = secret.got ? 'WELCOME HOME, LEGEND' : 'WELCOME HOME';
-  setTimeout(function () { $('ovWin').hidden = false; var a = $('ovWin').querySelector('a'); if (a) a.focus(); }, 650);
+  setTimeout(function () { if (newRec) { showScene('run', 'ovWin'); return; } $('ovWin').hidden = false; var a = $('ovWin').querySelector('a'); if (a) a.focus(); }, 650);
   say('You reached home in ' + fmt(frames) + '.');
 }
 
@@ -805,7 +837,7 @@ function arcBest(k) { try { return +localStorage.getItem('deadlink.arc.' + k + '
 function setArcBest(k, v) { try { localStorage.setItem('deadlink.arc.' + k + '.' + hex, v); } catch (e) { } }
 var HELP_RUN = null;
 function setHelp(html) { if (HELP_RUN === null) HELP_RUN = $('help').innerHTML; $('help').innerHTML = html === null ? HELP_RUN : html; }
-function hideOv() { ['ovStart', 'ovPause', 'ovWin', 'ovArcade', 'ovArcEnd', 'ovBreach', 'ovFinale'].forEach(function (id) { $(id).hidden = true; }); }
+function hideOv() { ['ovStart', 'ovPause', 'ovWin', 'ovArcade', 'ovArcEnd', 'ovBreach', 'ovFinale', 'ovScene', 'ovTwist'].forEach(function (id) { $(id).hidden = true; }); }
 function openArcade() { openBow(); }
 function openArcadeOld() {
   mode = 'run'; arc = null; running = false; paused = false; glitch = 0; rewinding = false;
@@ -846,10 +878,10 @@ function startArcade(k) {
 }
 function endArcade(winR, title, msg) {
   arc.over = true;
-  if (winR) { markShard(arc.k); msg = shardLine(arc.k) + ' ' + msg; }
+  var newRecA = false, kA = arc.k; if (winR) { newRecA = markShard(arc.k); msg = shardLine(arc.k) + ' ' + msg; }
   var b = arcBest(arc.k), nb = arc.score > b; if (nb) setArcBest(arc.k, arc.score);
   $('aeT').textContent = title; $('aeP').textContent = msg + ' Score ' + arc.score + '. Best ' + Math.max(b, arc.score) + (nb && b ? ' (new record!)' : '') + '.';
-  setTimeout(function () { $('ovArcEnd').hidden = false; $('aeRetry').focus(); }, 500);
+  setTimeout(function () { if (newRecA) { showScene(kA, 'ovArcEnd'); return; } $('ovArcEnd').hidden = false; $('aeRetry').focus(); }, 500);
   if (winR) sfx.win(); say(title + '. ' + $('aeP').textContent);
 }
 function arcHud(a, b) { $('hudP').textContent = a; $('hudT').textContent = b; }
@@ -877,7 +909,8 @@ function arcadeUpdate() {
       }
       for (i = 0; i < a.bricks.length; i++) { var k = a.bricks[i]; if (!k.alive) continue;
         if (b.x + 3 > k.x && b.x < k.x + k.w + 1 && b.y + 3 > k.y && b.y < k.y + k.h + 1) {
-          k.alive = false; a.left--; a.score += 10 + a.frames % 7; var pcx = b.x + 1.5 - b.vx / 3;
+          k.alive = false; a.left--; a.score += 10 + a.frames % 7;
+          if (!a.half && !story().breakout && a.left <= Math.floor(a.bricks.length / 2)) { a.half = true; burst(k.x, k.y, 30, pal.acc, 2); endArcade(true, 'HALF YOUR LINK SMASHED', 'You broke half of "' + a.label + '".'); return; } var pcx = b.x + 1.5 - b.vx / 3;
           if (pcx > k.x && pcx < k.x + k.w + 1) b.vy = -b.vy; else b.vx = -b.vx;
           burst(k.x + k.w / 2, k.y + k.h / 2, 8, k.col, 1.3); shake = reduce ? 0 : 1.5; tone(660 + (k.y - 30) * 12, 0.05, 'square', 0.03);
           if (Math.random() < 0.08) a.drops.push({ x: k.x + k.w / 2, y: k.y });
@@ -912,7 +945,7 @@ function typoCheck() {
     a.score += Math.round(wd.ans.length * 10 * (1 + (a.combo - 1) * 0.5));
     a.zaps.push({ x: wd.x + wd.t.length * 4, y: wd.y + 5, l: 14 }); burst(wd.x + wd.t.length * 4, wd.y + 5, 22, pal.acc, 1.8);
     flash = 3; sfx.pk(); $('typoIn').value = ''; say('Fixed: /' + wd.ans);
-    if (a.fixed >= 10) endArcade(true, 'TYPOS FIXED', 'You repaired 10 broken links.');
+    if (a.fixed >= 5) endArcade(true, 'TYPOS FIXED', 'You repaired 5 broken links.');
     return;
   }
 }
@@ -956,10 +989,53 @@ var SHARDS = [{ id: 'run', file: 'photos.zip' }, { id: 'breakout', file: 'homewo
 var memStory = {}, finaleSeen = false;
 function story() { try { var v = JSON.parse(localStorage.getItem('lostos.story') || 'null'); if (v) return v; } catch (e) { } return memStory; }
 function markShard(id) { var st = story(); if (st[id]) return false; st[id] = Date.now(); memStory = st; try { localStorage.setItem('lostos.story', JSON.stringify(st)); } catch (e) { } setTitle(); return true; }
-function setTitle() { var n = shardCount(); document.title = n >= 3 ? '\u2713 Files restored \u00b7 LOSTOS' : '\u26a0 404 virus detected (' + n + '/3 files) \u00b7 LOSTOS'; }
+function setTitle() { var n = shardCount(); if (n >= 3 && !story().core) { document.title = '\u26a0 Virus core detected \u00b7 LOSTOS'; return; } document.title = n >= 3 ? '\u2713 Files restored \u00b7 LOSTOS' : '\u26a0 404 virus detected (' + n + '/3 files) \u00b7 LOSTOS'; }
 function shardCount() { var st = story(); return SHARDS.filter(function (x) { return st[x.id]; }).length; }
 function shardFile(id) { for (var i = 0; i < SHARDS.length; i++) if (SHARDS[i].id === id) return SHARDS[i].file; return ''; }
 function shardLine(id) { var n = shardCount(); return 'Recovered ' + shardFile(id) + ' (' + n + '/3 files).' + (n < 3 ? ' Win the other recovery games to restore the rest.' : ' All files restored!'); }
+/* ---- infection of the whole page ---- */
+var GLX = 'ŧħɨᵽ₳ǥɇ#%&@$!?▓░╳', glEls = [], glAmt = 0;
+function glitchSetup() { var h = $('h1'); glEls = [{ el: h, orig: h.textContent }]; h.setAttribute('aria-label', h.textContent); setInterval(glitchTick, reduce ? 600000 : 170); }
+function glitchTick() { glEls.forEach(function (g) {
+  if (glAmt <= 0) { if (g.el.textContent !== g.orig) g.el.textContent = g.orig; return; }
+  var o = ''; for (var i = 0; i < g.orig.length; i++) { var ch = g.orig[i]; o += (ch !== ' ' && Math.random() < glAmt) ? GLX[Math.floor(Math.random() * GLX.length)] : ch; } g.el.textContent = o; }); }
+function updateInfection() { var lvl = story().core ? 0 : 4 - shardCount(); document.body.setAttribute('data-infect', lvl); glAmt = [0, 0.05, 0.08, 0.13, 0.2][lvl]; glitchTick(); }
+/* ---- the virus types to you ---- */
+var vq = [], vbusy = false;
+function vsay(txt, calm) { vq.push([txt, calm]); say((calm ? 'The page says: ' : 'The virus says: ') + txt); if (!vbusy) vnext(); }
+function vnext() {
+  if (!vq.length) { vbusy = false; return; } vbusy = true;
+  var it = vq.shift(), box = $('vchat'), d = document.createElement('div'); if (it[1]) d.className = 'calm';
+  var who = document.createElement('b'); who.textContent = it[1] ? 'page> ' : 'virus> '; d.appendChild(who);
+  var sp = document.createElement('span'); d.appendChild(sp); box.appendChild(d); while (box.children.length > 6) box.removeChild(box.firstChild);
+  if (reduce) { sp.textContent = it[0]; box.scrollTop = box.scrollHeight; setTimeout(vnext, 300); return; }
+  var i = 0; (function ty() { sp.textContent = it[0].slice(0, ++i); if (i % 3 === 0) tone(700 + Math.random() * 200, 0.02, 'square', 0.01); box.scrollTop = box.scrollHeight;
+    if (i < it[0].length) setTimeout(ty, 26); else setTimeout(vnext, 450); })();
+}
+/* ---- scenes between recoveries ---- */
+var SC_LINES = { run: 'lucky shot. that was just your photos.', breakout: 'stop breaking my link! it is all i have...', typo: '...you are getting close to the truth.' }, lastEnd = 'ovWin';
+function showScene(k, endId) {
+  hideOv(); var n = shardCount(); lastEnd = endId;
+  $('scT').textContent = n >= 3 ? 'ALL FILES RECOVERED' : 'FILE RECOVERED';
+  $('scF').textContent = shardFile(k) + ' restored · ' + n + '/3';
+  $('scBar').style.width = '0%'; setTimeout(function () { $('scBar').style.width = (n / 3 * 100) + '%'; }, 60);
+  var line = n >= 3 ? 'fine. come and find me. i am the core.' : SC_LINES[k];
+  $('scL').textContent = 'virus: ' + line;
+  $('scNext').textContent = n >= 3 ? 'Face the virus →' : 'Next file →';
+  $('ovScene').hidden = false; vsay(line); updateInfection(); setTitle(); $('scNext').focus({ preventScroll: true });
+}
+/* ---- the final level: the core ---- */
+var CORE_LINES = ['why do you keep finding me?', 'i am every link someone gave up on.', 'i was a page too... i just got lost.'];
+function coreHit(a) {
+  var c = a.core; if (!c || c.dead || c.inv) return; c.hp--; c.inv = 45; shake = reduce ? 0 : 7; flash = 6; sfx.boss();
+  burst(c.x, c.y, 40, '#ff4d6d', 2.4); vsay(CORE_LINES[2 - c.hp]);
+  if (c.hp <= 0) { c.dead = true; c.dt = 90; a.blocks = []; sfx.bossDie(); shake = reduce ? 0 : 12; flash = 12; burst(c.x, c.y, 110, '#ffffff', 3); burst(c.x, c.y, 60, '#ff4d6d', 2.5); }
+}
+function showTwist() { hideOv(); $('ovTwist').hidden = false; $('twRestore').focus({ preventScroll: true }); say('The core broke. It says: the page you were looking for was me. Press Restore it.'); }
+function restorePage() {
+  var st = story(); st.core = Date.now(); memStory = st; try { localStorage.setItem('lostos.story', JSON.stringify(st)); } catch (e) { }
+  updateInfection(); setTitle(); vsay('thank you. i finally have a home.', true); flash = 12; showFinale();
+}
 function startBreach() {
   setTitle();
   if (shardCount() >= 3) return;
@@ -984,7 +1060,7 @@ function startBreach() {
   })();
   say('Security breach! This is a game. The 404 virus locked three pretend files. Win all three recovery games to restore them, or use Home to leave.');
 }
-function closeBreach() { $('ovBreach').hidden = true; view.focus({ preventScroll: true }); say('Recovery started. Shoot a target to pick a recovery game.'); }
+function closeBreach() { $('ovBreach').hidden = true; view.focus({ preventScroll: true }); vsay('hello, lost one. i have your files.'); vsay('win them back. if you can.'); say('Recovery started. Shoot a target to pick a recovery game.'); }
 function openFile(k) {
   var v = $('fview'), img = $('fimg'), tx = $('ftext'); v.hidden = false; img.hidden = true;
   if (k === 'photos') {
@@ -999,7 +1075,7 @@ function openFile(k) {
 }
 function showFinale() {
   finaleSeen = true; hideOv(); $('fview').hidden = true; setTitle();
-  $('finP').textContent = 'The 404 virus has been deleted. photos.zip, homework.docx and passwords.txt are safe again. You beat the 404 Monster, smashed your broken link into pieces and fixed the typos. Thanks for getting lost with us.';
+  $('finP').textContent = 'The core was never really a virus. It was a lost page, just like the one you were looking for. You gave it a way home, and photos.zip, homework.docx and passwords.txt are safe again. Every lost page deserves a way home.';
   $('ovFinale').hidden = false; flash = 10; sfx.win(); burst(W / 2, H / 2, 80, pal.acc, 3); var a = $('ovFinale').querySelector('a'); if (a) a.focus({ preventScroll: true });
 }
 
@@ -1018,7 +1094,9 @@ function openBow() {
       { id: 'chase', label: 'chase', x: 250, y: 36, r: 7, ph: 1, move: true }
     ] };
   $('hudS').textContent = ''; arcHud('', '');
-  if (shardCount() >= 3 && !finaleSeen) setTimeout(showFinale, 50);
+  if (shardCount() >= 3 && story().core && !finaleSeen) setTimeout(showFinale, 50);
+  if (shardCount() >= 3 && !story().core) { arc.targets = []; arc.blocks = []; arc.core = { x: 250, y: 70, vx: 0.9, vy: 0.7, hp: 3, inv: 0, spawn: 90, dead: false, dt: 0, done: false }; $('pickRow').hidden = true;
+    setHelp('Shoot the virus core 3 times. Aim with the mouse, click to shoot (or &uarr;&darr; and Space). Red glitch blocks eat your arrows.'); }
   say('Pick a game. Shoot a target with the bow, or use the buttons under the screen.');
 }
 function launch(id) {
@@ -1041,8 +1119,20 @@ function bowUpdate(a) {
   a.ang = Math.max(-1.45, Math.min(0.35, a.ang));
   if (a.cool > 0) a.cool--; if (a.msgT > 0) a.msgT--;
   if (jumpBuf > 0) { jumpBuf = 0; shoot(a); }
+  if (a.core) { var c = a.core; if (c.inv > 0) c.inv--;
+    if (!c.dead) { var sp = 1 + (3 - c.hp) * 0.55; c.x += c.vx * sp; c.y += c.vy * sp;
+      if (c.x < 150 || c.x > 300) c.vx = -c.vx; if (c.y < 26 || c.y > 128) c.vy = -c.vy;
+      if (!reduce && Math.random() < 0.008) { c.vx = (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 0.6); }
+      if (--c.spawn <= 0) { c.spawn = 110 - (3 - c.hp) * 25; a.blocks.push({ x: c.x - 5, y: c.y - 5, w: 10, h: 10, vx: -0.5 - Math.random() * 0.5, vy: (Math.random() - 0.5) * 0.6, l: 420 }); }
+    } else if (--c.dt <= 0 && !c.done) { c.done = true; showTwist(); }
+    for (var bq = a.blocks.length - 1; bq >= 0; bq--) { var bk = a.blocks[bq]; bk.x += bk.vx; bk.y += bk.vy; if (--bk.l <= 0 || bk.x < 60) a.blocks.splice(bq, 1); }
+  }
   for (i = a.arrows.length - 1; i >= 0; i--) { var ar = a.arrows[i];
     ar.x += ar.vx; ar.y += ar.vy; ar.vy += GRAV;
+    if (a.core && !a.core.dead) { var hitB = false;
+      for (var bb = 0; bb < a.blocks.length; bb++) { var bk2 = a.blocks[bb]; if (ar.x > bk2.x && ar.x < bk2.x + bk2.w && ar.y > bk2.y && ar.y < bk2.y + bk2.h) { hitB = true; burst(ar.x, ar.y, 8, '#ff4d6d', 1); tone(90, 0.05, 'square', 0.04); break; } }
+      if (hitB) { a.arrows.splice(i, 1); continue; }
+      if (Math.hypot(ar.x - a.core.x, ar.y - a.core.y) < 13 && !a.core.inv) { coreHit(a); a.arrows.splice(i, 1); continue; } }
     var tipx = ar.x + Math.cos(Math.atan2(ar.vy, ar.vx)) * 6, tipy = ar.y + Math.sin(Math.atan2(ar.vy, ar.vx)) * 6;
     if (!a.picked) for (j = 0; j < a.targets.length; j++) { var tg = a.targets[j], p = tpos(tg), d = Math.hypot(tipx - p.x, tipy - p.y);
       if (d < tg.r) {
@@ -1076,6 +1166,7 @@ function bowDraw(a) {
     ['no... not again!', 'stop! leave my last file!', 'this is not funny anymore.'],
     ['...fine. you win.', 'i will be back. in a typo.']
   ][Math.min(3, sc3)];
+  if (a.core && !a.core.dead) VL = ['come closer, lost one.', 'you cannot delete me.', 'every typo makes me stronger.'];
   var vline = 'virus: ' + VL[Math.floor(t / 240) % VL.length];
   var vy = 38, vw = vline.length * 4 + 6, vg = !reduce && (t % 240) < 6;
   bx.fillStyle = 'rgba(40,0,10,.75)'; bx.fillRect(70 + (vg ? 2 : 0), vy - 3, vw, 11);
@@ -1099,6 +1190,22 @@ function bowDraw(a) {
     text(tg.label, Math.round(p.x - lw / 2), Math.round(p.y - rr - 9), 1, sel ? pal.acc : pal.hi, 1);
     if (tg.id !== 'chase') text((doneT ? 'ok ' : '') + fileN, Math.round(p.x - (fileN.length + (doneT ? 3 : 0)) * 2), Math.round(p.y + rr + 3), 1, doneT ? pal.acc : '#ff4d6d', 0.95);
     bx.globalAlpha = 1; }
+  if (a.core) { var cc = a.core; bx.fillStyle = 'rgba(120,0,20,.22)'; bx.fillRect(0, 0, W, H);
+    for (var bq2 = 0; bq2 < a.blocks.length; bq2++) { var bk3 = a.blocks[bq2]; bx.globalAlpha = Math.min(1, bk3.l / 60); bx.fillStyle = t % 10 < 5 ? '#ff2d55' : '#ffd0d8';
+      bx.fillRect(Math.round(bk3.x), Math.round(bk3.y), bk3.w, bk3.h); bx.fillStyle = pal.bg; bx.fillRect(Math.round(bk3.x) + 2, Math.round(bk3.y) + 4, 6, 1); bx.globalAlpha = 1; }
+    if (!cc.dead) { var jx2 = reduce ? 0 : (Math.random() - 0.5) * (3 - cc.hp) * 1.5, cxp = cc.x + jx2, cyp = cc.y;
+      bx.fillStyle = 'rgba(255,45,85,.25)'; bx.beginPath(); bx.arc(cxp, cyp, 17 + Math.sin(t * 0.15) * 2, 0, Math.PI * 2); bx.fill();
+      bx.fillStyle = '#ff2d55'; bx.beginPath(); bx.arc(cxp, cyp, 12, 0, Math.PI * 2); bx.fill();
+      bx.fillStyle = cc.inv && t % 6 < 3 ? '#ffffff' : '#ffe6ea'; bx.beginPath(); bx.arc(cxp, cyp, 7, 0, Math.PI * 2); bx.fill();
+      var la = Math.atan2(141 - cyp, 46 - cxp); bx.fillStyle = '#14000a'; bx.beginPath(); bx.arc(cxp + Math.cos(la) * 3, cyp + Math.sin(la) * 3, 3, 0, Math.PI * 2); bx.fill();
+      bx.strokeStyle = '#14000a'; bx.lineWidth = 1; for (var ck = 0; ck < 3 - cc.hp; ck++) { bx.beginPath(); bx.moveTo(cxp - 8 + ck * 6, cyp - 10); bx.lineTo(cxp - 4 + ck * 6, cyp - 2); bx.lineTo(cxp - 7 + ck * 6, cyp + 6); bx.stroke(); }
+      text('core', Math.round(cxp - 8), Math.round(cyp + 15), 1, '#ff8098', 1);
+      for (var hp2 = 0; hp2 < 3; hp2++) { bx.fillStyle = hp2 < cc.hp ? '#ff2d55' : '#5a1020'; bx.fillRect(Math.round(cxp - 14 + hp2 * 10), Math.round(cyp - 21), 8, 3); }
+      text('destroy the virus core', 74, 66, 1, '#ff8098', t % 30 < 20 ? 1 : 0.5);
+    } else { bx.fillStyle = t % 10 < 6 ? '#ffffff' : '#ffd0d8'; bx.fillRect(Math.round(cc.x - 5), Math.round(cc.y - 7), 10, 13);
+      bx.fillStyle = pal.bg; bx.fillRect(Math.round(cc.x - 3), Math.round(cc.y - 3), 6, 1); bx.fillRect(Math.round(cc.x - 3), Math.round(cc.y), 6, 1); bx.fillRect(Math.round(cc.x - 3), Math.round(cc.y + 3), 4, 1);
+      text('404', Math.round(cc.x - 6), Math.round(cc.y + 10), 1, '#ffffff', 0.9); }
+  }
   // trajectory preview
   if (!a.picked) { var px = BOW.x, py = BOW.y, vx2 = Math.cos(a.ang) * POWER, vy2 = Math.sin(a.ang) * POWER;
     for (k = 0; k < 60; k++) { px += vx2; py += vy2; vy2 += GRAV; if (py > 151 || px > W) break;
@@ -1139,6 +1246,9 @@ view.addEventListener('pointerup', function (e) { if (mode === 'bow' && arc) { b
 document.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { launch(b.getAttribute('data-pick')); }); });
 $('pMenu').addEventListener('click', openBow);
 $('bStart').addEventListener('click', closeBreach);
+$('scNext').addEventListener('click', openBow);
+$('scStats').addEventListener('click', function () { $('ovScene').hidden = true; $(lastEnd).hidden = false; });
+$('twRestore').addEventListener('click', restorePage);
 document.querySelectorAll('[data-file]').forEach(function (b) { b.addEventListener('click', function () { openFile(b.getAttribute('data-file')); }); });
 $('finKeep').addEventListener('click', function () { $('ovFinale').hidden = true; view.focus({ preventScroll: true }); });
 $('finReplay').addEventListener('click', function () { memStory = {}; try { localStorage.removeItem('lostos.story'); } catch (e) { } finaleSeen = false; $('ovFinale').hidden = true; startBreach(); });
@@ -1246,6 +1356,7 @@ $('share').addEventListener('click', share); $('share2').addEventListener('click
 if (reduce) $('rmNote').hidden = false;
 openBow();
 startBreach();
+glitchSetup(); updateInfection();
 $('wordForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var w = $('word').value.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9_.-]/g, '').slice(0, 18);
@@ -1265,7 +1376,7 @@ $('card').addEventListener('click', function () {
   try { a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('toast').textContent = 'Postcard saved.'; }
   catch (err) { $('toast').textContent = 'Could not save the postcard in this browser.'; }
 });
-if (/[?&]debug\b/.test(location.search)) window.__dl = { story: function () { return { n: shardCount(), s: story(), breach: !$('ovBreach').hidden, finale: !$('ovFinale').hidden }; }, bow: function () { return arc && arc.k === 'bow' ? { ang: arc.ang, picked: arc.picked && arc.picked.id, shots: arc.shots, targets: arc.targets.map(function (q) { var p = tpos(q); return { id: q.id, x: p.x, y: p.y, r: q.r }; }) } : null; }, aim: function (v) { arc.ang = v; }, shoot: function () { arc.cool = 0; shoot(arc); }, arc: function () { return arc && { k: arc.k, over: arc.over, score: arc.score, lives: arc.lives, left: arc.left, words: arc.words && arc.words.map(function (w) { return w.ans; }), ball: arc.ball, pad: arc.pad }; }, mode: function () { return mode; }, dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
+if (/[?&]debug\b/.test(location.search)) window.__dl = { core: function () { return arc && arc.core ? { hp: arc.core.hp, dead: arc.core.dead, x: arc.core.x, y: arc.core.y } : null; }, coreHit: function () { coreHit(arc); }, story: function () { return { n: shardCount(), s: story(), breach: !$('ovBreach').hidden, finale: !$('ovFinale').hidden }; }, bow: function () { return arc && arc.k === 'bow' ? { ang: arc.ang, picked: arc.picked && arc.picked.id, shots: arc.shots, targets: arc.targets.map(function (q) { var p = tpos(q); return { id: q.id, x: p.x, y: p.y, r: q.r }; }) } : null; }, aim: function (v) { arc.ang = v; }, shoot: function () { arc.cool = 0; shoot(arc); }, arc: function () { return arc && { k: arc.k, over: arc.over, score: arc.score, lives: arc.lives, left: arc.left, words: arc.words && arc.words.map(function (w) { return w.ans; }), ball: arc.ball, pad: arc.pad }; }, mode: function () { return mode; }, dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
 })();
 </script>
 </body>

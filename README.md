@@ -9,7 +9,7 @@
 
 ## What's in it
 
-- **Story: the 404 virus.** A wrong URL triggers a one-time red flash and a terminal log: the 404 virus has locked three pretend files (photos.zip, homework.docx, passwords.txt). Win all 3 recovery games (beat the 404 Monster in Run, clear every letter in Breakout, fix 10 links in Typo) to restore them and reach the DATA RESTORED finale. Progress carries across broken links. It's clearly labelled as a game, and "Skip, take me home" is always there.
+- **Story: the 404 virus.** A wrong URL infects the whole page: the heading glitches, a red vignette appears, and the tab title changes. A one-time red flash and a terminal log show the virus locking three pretend files (photos.zip, homework.docx, passwords.txt), then the virus types to you live. Recover each file with a quick win: beat the 404 Monster in Run, smash half your URL in Breakout, or fix 5 links in Typo. A story scene follows each win and the page heals a little. With 3/3, the final level, THE CORE, starts: shoot the dodging virus eye 3 times through glitch blocks that eat arrows. The twist: "404: the page you were looking for... was me." Press Restore, the page heals completely, and you open your unlocked files. It's clearly labelled as a game, and "Skip, take me home" plus the Home and Back buttons are always there.
 
 - **Bow-and-arrow game picker:** every broken link opens on an archer standing on your URL's letters. Aim (mouse, drag, or arrow keys), shoot with gravity-arced arrows, and hit a target to choose **Run**, **Breakout**, **Typo** or the small moving **Chase** target. A bullseye gives you a gold character. Plain buttons underneath let anyone pick without aiming, and Enter or 1–4 work too.
 
