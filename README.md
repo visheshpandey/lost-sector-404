@@ -2,6 +2,7 @@
 
 **World: Old Computer.** Every broken link on this site becomes a playable level. The letters of the URL you typed are rendered in a neon pixel font, and they *are* the terrain. Run across them, grab data packets, stomp bugs, and reach the HOME portal, which takes you to the homepage.
 
+- **Showcase video (full story, 78s):** https://visheshpandey.github.io/lost-sector-404/showcase.mp4
 - **Live:** https://visheshpandey.github.io/lost-sector-404/
 - **Broken link:** https://visheshpandey.github.io/lost-sector-404/this-page-does-not-exist
 - **Nested:** https://visheshpandey.github.io/lost-sector-404/deep/nested/missing/route
