@@ -9,6 +9,8 @@
 
 ## What's in it
 
+- **Story: the 404 virus.** A wrong URL triggers a one-time red flash and a terminal log: the 404 virus has locked three pretend files (photos.zip, homework.docx, passwords.txt). Win all 3 recovery games (beat the 404 Monster in Run, clear every letter in Breakout, fix 10 links in Typo) to restore them and reach the DATA RESTORED finale. Progress carries across broken links. It's clearly labelled as a game, and "Skip, take me home" is always there.
+
 - **Bow-and-arrow game picker:** every broken link opens on an archer standing on your URL's letters. Aim (mouse, drag, or arrow keys), shoot with gravity-arced arrows, and hit a target to choose **Run**, **Breakout**, **Typo** or the small moving **Chase** target. A bullseye gives you a gold character. Plain buttons underneath let anyone pick without aiming, and Enter or 1–4 work too.
 
 - **Procedural levels from the URL.** The missing path is hashed (FNV-1a) into a PRNG seed (mulberry32). It sets the palette, sector name, pits, floating platforms, bugs, packet placement, the hidden golden byte, the background city, and a per-URL chiptune.

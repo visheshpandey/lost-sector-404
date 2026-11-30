@@ -69,6 +69,16 @@
   .help kbd{border:1px solid var(--dim);padding:0 5px;border-radius:4px;color:var(--hi)}
   .foot{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
   .small{font-size:12px;opacity:.8}
+  .breach{background:radial-gradient(ellipse at center,rgba(70,0,14,.9),rgba(0,0,0,.96))}
+  .breach h2.red{color:#ff4d6d;text-shadow:0 0 14px #ff4d6d}
+  .blog{margin:0;text-align:left;font:inherit;font-size:clamp(10px,1.8vw,14px);color:#ffc2cd;text-shadow:0 0 6px rgba(255,77,109,.6);white-space:pre-wrap;max-width:46em;min-height:8.5em}
+  .blog b{color:#fff}
+  .btn.danger{background:#ff4d6d;border-color:#ff4d6d;color:#14000a;box-shadow:0 0 16px rgba(255,77,109,.6)}
+  .flash{position:absolute;inset:0;z-index:6;pointer-events:none;background:#ff2244;opacity:0}
+  .flash.go{animation:fl .7s ease-out 1}
+  @keyframes fl{0%{opacity:0}12%{opacity:.75}100%{opacity:0}}
+  .screen.shake{animation:sh .45s 1}
+  @keyframes sh{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
   .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
   .pick[hidden]{display:none}
   .pick span{font-weight:700;color:var(--hi)}
@@ -83,8 +93,8 @@
   .word input:focus{outline:none;border-bottom-color:var(--hi)}
   @media (max-width:640px){
     #ovStart p{display:none} #ovStart h2{font-size:15px}
-    #ovWin,#ovPause,#ovArcade,#ovArcEnd{position:fixed;z-index:50;background:rgba(0,0,0,.92)}
-    #ovWin .row,#ovPause .row,#ovArcade .row,#ovArcEnd .row{flex-direction:column;width:100%;max-width:320px}
+    #ovWin,#ovPause,#ovArcade,#ovArcEnd,#ovBreach,#ovFinale{position:fixed;z-index:50;background:rgba(0,0,0,.92)}
+    #ovWin .row,#ovPause .row,#ovArcade .row,#ovArcEnd .row,#ovBreach .row,#ovFinale .row{flex-direction:column;width:100%;max-width:320px}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -104,7 +114,7 @@
     <h1 id="h1">404: this page doesn't exist</h1>
     <p>Nothing lives at <span class="path" id="path">this address</span>. It may have moved, been deleted, or been typed a little wrong.</p>
     <p class="dym" id="dym">Home is always one click away, at the top.</p>
-    <p>So we turned your broken link into games. <strong>Shoot a target with the bow to pick one</strong>, or skip it all and use the buttons above.</p>
+    <p>While you were lost, the <strong>404 virus</strong> locked your (pretend) files. Win the 3 recovery games below to get them back, or skip it all and use the buttons above.</p>
   </section>
 
   <section class="stage" aria-label="Dead Link Run, a playable level built from your broken link">
@@ -119,6 +129,25 @@
         <p class="small" id="ctrlHint">Arrows or A/D to move. Space, W or Up to jump, and press it again mid-air to double-jump. Hold Z to rewind time. Beat the 404 Monster to unlock HOME. In Chase mode, a deletion wave eats the level behind you.</p>
         <p class="small" id="rmNote" hidden>Reduced motion is on, so shake, flicker and glitch effects are off.</p>
       </div>
+      <div class="ov breach" id="ovBreach" hidden>
+        <h2 class="red">&#9888; SECURITY BREACH</h2>
+        <pre class="blog" id="breachLog" aria-live="polite"></pre>
+        <div class="row" id="breachBtns" hidden>
+          <button class="btn big danger" id="bStart" type="button">&#9654; START RECOVERY</button>
+          <a class="btn ghost big" data-home href="/lost-sector-404/">Skip, take me home</a>
+        </div>
+        <p class="small">This is a game. Nothing on your device was touched.</p>
+      </div>
+      <div class="ov" id="ovFinale" hidden aria-live="polite">
+        <h2>DATA RESTORED</h2>
+        <p id="finP"></p>
+        <div class="row">
+          <a class="btn big" data-home href="/lost-sector-404/">Go home, safely</a>
+          <button class="btn ghost big" id="finKeep" type="button">Keep playing</button>
+          <button class="btn ghost big" id="finReplay" type="button">Replay the story</button>
+        </div>
+      </div>
+      <div class="flash" id="flashEl" aria-hidden="true"></div>
       <div class="ov" id="ovPause" hidden>
         <h2>PAUSED</h2>
         <div class="row"><button class="btn big" id="resume" type="button">Resume</button><button class="btn ghost big" id="restart" type="button">Restart</button><button class="btn ghost big" id="pMenu" type="button">Pick another game</button><a class="btn ghost big" data-home href="/lost-sector-404/">Go home</a></div>
@@ -573,6 +602,7 @@ function win() {
   var best = getBest(), nb = !best || frames < best; if (nb) { try { localStorage.setItem(bestKey(), frames); localStorage.setItem('deadlink.ghost.' + hex + (chase ? '.chase' : ''), JSON.stringify(rec)); } catch (e) { } }
   $('wTime').textContent = fmt(frames); $('wPk').textContent = got + '/' + totalPk; $('wBest').textContent = fmt(nb ? frames : best);
   var msg = (nb && best ? 'New record! ' : '') + (got === totalPk ? 'Every packet recovered. ' : '') + 'You beat the 404 Monster. ' + (chase ? 'And outran the deletion wave. ' : '') + (nb && best ? 'Your new ghost is saved. Race it next time. ' : '') + (secret.got ? 'You even found the golden byte. ' : 'There is a golden byte hidden up high somewhere. ') + 'Your broken link "' + labelText + '" has been beaten.';
+  markShard('run'); msg = shardLine('run') + ' ' + msg;
   $('wMsg').textContent = msg; $('winT').textContent = secret.got ? 'WELCOME HOME, LEGEND' : 'WELCOME HOME';
   setTimeout(function () { $('ovWin').hidden = false; var a = $('ovWin').querySelector('a'); if (a) a.focus(); }, 650);
   say('You reached home in ' + fmt(frames) + '.');
@@ -756,7 +786,7 @@ function arcBest(k) { try { return +localStorage.getItem('deadlink.arc.' + k + '
 function setArcBest(k, v) { try { localStorage.setItem('deadlink.arc.' + k + '.' + hex, v); } catch (e) { } }
 var HELP_RUN = null;
 function setHelp(html) { if (HELP_RUN === null) HELP_RUN = $('help').innerHTML; $('help').innerHTML = html === null ? HELP_RUN : html; }
-function hideOv() { ['ovStart', 'ovPause', 'ovWin', 'ovArcade', 'ovArcEnd'].forEach(function (id) { $(id).hidden = true; }); }
+function hideOv() { ['ovStart', 'ovPause', 'ovWin', 'ovArcade', 'ovArcEnd', 'ovBreach', 'ovFinale'].forEach(function (id) { $(id).hidden = true; }); }
 function openArcade() { openBow(); }
 function openArcadeOld() {
   mode = 'run'; arc = null; running = false; paused = false; glitch = 0; rewinding = false;
@@ -797,6 +827,7 @@ function startArcade(k) {
 }
 function endArcade(winR, title, msg) {
   arc.over = true;
+  if (winR) { markShard(arc.k); msg = shardLine(arc.k) + ' ' + msg; }
   var b = arcBest(arc.k), nb = arc.score > b; if (nb) setArcBest(arc.k, arc.score);
   $('aeT').textContent = title; $('aeP').textContent = msg + ' Score ' + arc.score + '. Best ' + Math.max(b, arc.score) + (nb && b ? ' (new record!)' : '') + '.';
   setTimeout(function () { $('ovArcEnd').hidden = false; $('aeRetry').focus(); }, 500);
@@ -861,7 +892,9 @@ function typoCheck() {
     var wd = a.words[i]; a.words.splice(i, 1); a.combo++; a.fixed++;
     a.score += Math.round(wd.ans.length * 10 * (1 + (a.combo - 1) * 0.5));
     a.zaps.push({ x: wd.x + wd.t.length * 4, y: wd.y + 5, l: 14 }); burst(wd.x + wd.t.length * 4, wd.y + 5, 22, pal.acc, 1.8);
-    flash = 3; sfx.pk(); $('typoIn').value = ''; say('Fixed: /' + wd.ans); return;
+    flash = 3; sfx.pk(); $('typoIn').value = ''; say('Fixed: /' + wd.ans);
+    if (a.fixed >= 10) endArcade(true, 'TYPOS FIXED', 'You repaired 10 broken links.');
+    return;
   }
 }
 function arcadeDraw() {
@@ -899,6 +932,44 @@ function arcadeDraw() {
   bx.globalAlpha = 1; bx.restore();
   if (flash) { bx.fillStyle = pal.hi; bx.globalAlpha = flash * 0.03; bx.fillRect(0, 0, W, H); bx.globalAlpha = 1; }
 }
+/* ================= story: the 404 virus ================= */
+var SHARDS = [{ id: 'run', file: 'photos.zip' }, { id: 'breakout', file: 'homework.docx' }, { id: 'typo', file: 'passwords.txt' }];
+var memStory = {}, finaleSeen = false;
+function story() { try { var v = JSON.parse(localStorage.getItem('lostos.story') || 'null'); if (v) return v; } catch (e) { } return memStory; }
+function markShard(id) { var st = story(); if (st[id]) return false; st[id] = Date.now(); memStory = st; try { localStorage.setItem('lostos.story', JSON.stringify(st)); } catch (e) { } return true; }
+function shardCount() { var st = story(); return SHARDS.filter(function (x) { return st[x.id]; }).length; }
+function shardFile(id) { for (var i = 0; i < SHARDS.length; i++) if (SHARDS[i].id === id) return SHARDS[i].file; return ''; }
+function shardLine(id) { var n = shardCount(); return 'Recovered ' + shardFile(id) + ' (' + n + '/3 files).' + (n < 3 ? ' Win the other recovery games to restore the rest.' : ' All files restored!'); }
+function startBreach() {
+  if (shardCount() >= 3) return;
+  var log = $('breachLog'), lines = [
+    '',
+    '> while you were lost, the <b>404 VIRUS</b> got in.',
+    '> encrypting photos.zip ........... <b>LOCKED</b>',
+    '> encrypting homework.docx ........ <b>LOCKED</b>',
+    '> encrypting passwords.txt ........ <b>LOCKED</b>',
+    '> to restore your files: <b>win all 3 recovery games.</b>'
+  ];
+  log.innerHTML = ''; $('ovBreach').hidden = false; $('breachBtns').hidden = true;
+  if (!reduce) { var f = $('flashEl'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); var sc = $('screen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
+  var i = 0;
+  (function next() {
+    if (i >= lines.length) { $('breachBtns').hidden = false; $('bStart').focus({ preventScroll: true }); return; }
+    var d = document.createElement('div'); log.appendChild(d);
+    if (i > 0) d.innerHTML = lines[i];   // fixed strings only; the visitor's path is added as text below
+    if (i === 0) { d.appendChild(document.createTextNode('> GET ' + (shown.length > 46 ? shown.slice(0, 46) + '…' : shown) + ' ... ')); var b = document.createElement('b'); b.textContent = '404 NOT FOUND'; d.appendChild(b); }
+    i++; if (i === 3) { tone(110, 0.4, 'sawtooth', 0.05, 0, 55); }
+    if (reduce) next(); else setTimeout(next, i < 2 ? 520 : 380);
+  })();
+  say('Security breach! This is a game. The 404 virus locked three pretend files. Win all three recovery games to restore them, or use Home to leave.');
+}
+function closeBreach() { $('ovBreach').hidden = true; view.focus({ preventScroll: true }); say('Recovery started. Shoot a target to pick a recovery game.'); }
+function showFinale() {
+  finaleSeen = true; hideOv();
+  $('finP').textContent = 'The 404 virus has been deleted. photos.zip, homework.docx and passwords.txt are safe again. You beat the 404 Monster, smashed your broken link into pieces and fixed the typos. Thanks for getting lost with us.';
+  $('ovFinale').hidden = false; flash = 10; sfx.win(); burst(W / 2, H / 2, 80, pal.acc, 3); var a = $('ovFinale').querySelector('a'); if (a) a.focus({ preventScroll: true });
+}
+
 /* ================= bow & arrow game picker ================= */
 var BOW = { x: 46, y: 141 }, GRAV = 0.1, POWER = 6.2;
 function openBow() {
@@ -914,6 +985,7 @@ function openBow() {
       { id: 'chase', label: 'chase', x: 250, y: 36, r: 7, ph: 1, move: true }
     ] };
   $('hudS').textContent = ''; arcHud('', '');
+  if (shardCount() >= 3 && !finaleSeen) setTimeout(showFinale, 50);
   say('Pick a game. Shoot a target with the bow, or use the buttons under the screen.');
 }
 function launch(id) {
@@ -962,7 +1034,9 @@ function bowDraw(a) {
   for (var gx = 0; gx < W; gx += T) for (var gy = 152; gy < H; gy += T) { bx.fillStyle = pal.deep; bx.fillRect(gx, gy, T, T); bx.fillStyle = pal.dim; bx.fillRect(gx + T - 1, gy, 1, T); bx.fillRect(gx, gy + T - 1, T, 1); }
   bx.fillStyle = pal.fg; bx.fillRect(0, 152, W, 1);
   text(levelText.slice(0, 14), 74, 160, 2, pal.dim, 0.9);
-  text('shoot a target to play', 74, 16, 1, pal.hi, 1);
+  var sc3 = shardCount(), stS = story();
+  text(sc3 >= 3 ? 'all files restored' : 'files recovered ' + sc3 + '/3', 74, 16, 1, sc3 >= 3 ? pal.acc : '#ff4d6d', 1);
+  for (var si = 0; si < 3; si++) { bx.fillStyle = stS[SHARDS[si].id] ? pal.acc : '#5a1020'; bx.fillRect(74 + 74 + si * 9, 16, 7, 5); }
   text(touch ? 'drag to aim + let go to shoot' : 'aim + click  /  arrows + space', 74, 26, 1, pal.fg, 0.75);
   // targets
   for (i = 0; i < a.targets.length; i++) { var tg = a.targets[i], p = tpos(tg), sel = a.picked === tg, rr = tg.r * (sel ? 1 + (42 - a.pickT) / 30 : 1);
@@ -974,7 +1048,9 @@ function bowDraw(a) {
     bx.globalAlpha = keepA;
     bx.fillStyle = pal.dim; bx.fillRect(Math.round(p.x) - 1, Math.round(p.y + rr), 2, Math.max(0, 152 - (p.y + rr)) * (tg.move ? 0 : 1));
     var lw = tg.label.length * 4;
+    var fileN = tg.id === 'chase' ? 'photos.zip' : shardFile(tg.id), doneT = story()[tg.id === 'chase' ? 'run' : tg.id];
     text(tg.label, Math.round(p.x - lw / 2), Math.round(p.y - rr - 9), 1, sel ? pal.acc : pal.hi, 1);
+    if (tg.id !== 'chase') text((doneT ? 'ok ' : '') + fileN, Math.round(p.x - (fileN.length + (doneT ? 3 : 0)) * 2), Math.round(p.y + rr + 3), 1, doneT ? pal.acc : '#ff4d6d', 0.95);
     bx.globalAlpha = 1; }
   // trajectory preview
   if (!a.picked) { var px = BOW.x, py = BOW.y, vx2 = Math.cos(a.ang) * POWER, vy2 = Math.sin(a.ang) * POWER;
@@ -1015,6 +1091,9 @@ view.addEventListener('pointerdown', function (e) { if (mode === 'bow' && arc) {
 view.addEventListener('pointerup', function (e) { if (mode === 'bow' && arc) { bowAimAt(e); shoot(arc); } });
 document.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { launch(b.getAttribute('data-pick')); }); });
 $('pMenu').addEventListener('click', openBow);
+$('bStart').addEventListener('click', closeBreach);
+$('finKeep').addEventListener('click', function () { $('ovFinale').hidden = true; view.focus({ preventScroll: true }); });
+$('finReplay').addEventListener('click', function () { memStory = {}; try { localStorage.removeItem('lostos.story'); } catch (e) { } finaleSeen = false; $('ovFinale').hidden = true; startBreach(); });
 view.addEventListener('pointermove', function (e) { if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; } });
 view.addEventListener('pointerdown', function (e) { if (mode === 'typo') { e.preventDefault(); $('typoIn').focus({ preventScroll: true }); return; } if (mode === 'breakout') { var r = view.getBoundingClientRect(); ptrX = (e.clientX - r.left) / r.width * W; jumpBuf = 8; } });
 $('typoIn').addEventListener('input', typoCheck);
@@ -1031,6 +1110,7 @@ function inGame() { var a = document.activeElement; return running && !paused &&
 var KL = ['ArrowLeft', 'a', 'A'], KR = ['ArrowRight', 'd', 'D'], KJ = [' ', 'ArrowUp', 'w', 'W', 'k', 'K'], KZ = ['z', 'Z', 'Shift'];
 document.addEventListener('keydown', function (e) {
   var k = e.key;
+  if (!$('ovBreach').hidden) { var aeB = document.activeElement; if ((k === 'Enter' || k === ' ') && !(aeB && aeB.tagName === 'A')) { e.preventDefault(); closeBreach(); } return; }
   if (mode === 'bow') {
     var typingB = document.activeElement && document.activeElement.tagName === 'INPUT';
     if (typingB) return;
@@ -1117,6 +1197,7 @@ $('lost').addEventListener('click', getLost); $('lost2').addEventListener('click
 $('share').addEventListener('click', share); $('share2').addEventListener('click', share);
 if (reduce) $('rmNote').hidden = false;
 openBow();
+startBreach();
 $('wordForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var w = $('word').value.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9_.-]/g, '').slice(0, 18);
@@ -1136,7 +1217,7 @@ $('card').addEventListener('click', function () {
   try { a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('toast').textContent = 'Postcard saved.'; }
   catch (err) { $('toast').textContent = 'Could not save the postcard in this browser.'; }
 });
-if (/[?&]debug\b/.test(location.search)) window.__dl = { bow: function () { return arc && arc.k === 'bow' ? { ang: arc.ang, picked: arc.picked && arc.picked.id, shots: arc.shots, targets: arc.targets.map(function (q) { var p = tpos(q); return { id: q.id, x: p.x, y: p.y, r: q.r }; }) } : null; }, aim: function (v) { arc.ang = v; }, shoot: function () { arc.cool = 0; shoot(arc); }, arc: function () { return arc && { k: arc.k, over: arc.over, score: arc.score, lives: arc.lives, left: arc.left, words: arc.words && arc.words.map(function (w) { return w.ans; }), ball: arc.ball, pad: arc.pad }; }, mode: function () { return mode; }, dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
+if (/[?&]debug\b/.test(location.search)) window.__dl = { story: function () { return { n: shardCount(), s: story(), breach: !$('ovBreach').hidden, finale: !$('ovFinale').hidden }; }, bow: function () { return arc && arc.k === 'bow' ? { ang: arc.ang, picked: arc.picked && arc.picked.id, shots: arc.shots, targets: arc.targets.map(function (q) { var p = tpos(q); return { id: q.id, x: p.x, y: p.y, r: q.r }; }) } : null; }, aim: function (v) { arc.ang = v; }, shoot: function () { arc.cool = 0; shoot(arc); }, arc: function () { return arc && { k: arc.k, over: arc.over, score: arc.score, lives: arc.lives, left: arc.left, words: arc.words && arc.words.map(function (w) { return w.ans; }), ball: arc.ball, pad: arc.pad }; }, mode: function () { return mode; }, dump: function () { var o = []; for (var y = 0; y < ROWS; y++) { var l = ""; for (var x = 0; x < map.length; x++) l += map[x][y] === 1 ? "#" : map[x][y] === 2 ? "L" : " "; o.push(l); } bugs.forEach(function (b) { var r = o[Math.floor(b.y / T)]; var bx0 = Math.floor(b.x / T); o[Math.floor(b.y / T)] = r.slice(0, bx0) + "B" + r.slice(bx0 + 1); }); return o.join("\n"); }, cp: function () { return P.cp; }, st: function () { return { x: P.x, y: P.y, g: P.ground, won: won, got: got, tot: totalPk, len: map.length * T, deaths: deaths, frames: frames, portal: portal.x, sec: secret.got, boss: boss.hp, bx: boss.x, by: boss.y, arena: arenaX, wave: wave.x, rew: rewinding, hist: hist.length }; }, input: input, jump: function () { jumpBuf = 8; } };
 })();
 </script>
 </body>
